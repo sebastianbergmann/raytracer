@@ -197,14 +197,18 @@ final class ColorTest extends TestCase
 
     #[Property]
     #[TestWith([1e300, -1e300, 1e17], 'channels that are too large for an integer')]
-    public function test_channels_of_any_finite_floats_are_represented_as_integers_from_0_to_255(float $red, float $green, float $blue): void
+    public function test_channels_outside_of_the_displayable_range_are_represented_like_the_nearest_displayable_channel(float $red, float $green, float $blue): void
     {
-        $color = Color::from($red, $green, $blue);
+        $color   = Color::from($red, $green, $blue);
+        $nearest = Color::from(
+            max(0.0, min(1.0, $red)),
+            max(0.0, min(1.0, $green)),
+            max(0.0, min(1.0, $blue)),
+        );
 
-        foreach ([$color->redAsInt(), $color->greenAsInt(), $color->blueAsInt()] as $channel) {
-            $this->assertGreaterThanOrEqual(0, $channel);
-            $this->assertLessThanOrEqual(255, $channel);
-        }
+        $this->assertSame($nearest->redAsInt(), $color->redAsInt());
+        $this->assertSame($nearest->greenAsInt(), $color->greenAsInt());
+        $this->assertSame($nearest->blueAsInt(), $color->blueAsInt());
     }
 
     #[Property]
