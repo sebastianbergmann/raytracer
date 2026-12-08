@@ -479,12 +479,10 @@ final class RaytracerGenerators
     #[GeneratorFor(Canvas::class)]
     public static function canvases(): ValueGenerator
     {
-        return Generators::combine(
-            static fn (int $width, int $height) => [$width, $height],
-            self::positiveIntegersUpTo(8),
-            self::positiveIntegersUpTo(8),
-        )->flatMap(
-            static fn (array $size): ValueGenerator => self::canvasesOfSize($size[0], $size[1]),
+        return self::positiveIntegersUpTo(8)->flatMap(
+            static fn (int $width): ValueGenerator => self::positiveIntegersUpTo(8)->flatMap(
+                static fn (int $height): ValueGenerator => self::canvasesOfSize($width, $height),
+            ),
         );
     }
 
