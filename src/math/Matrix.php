@@ -130,6 +130,45 @@ final readonly class Matrix
         );
     }
 
+    /**
+     * @throws RuntimeException
+     */
+    public function transformPoint(Point $point): Point
+    {
+        $this->ensureCanTransform();
+
+        if ($this->element(3, 0) !== 0.0 ||
+            $this->element(3, 1) !== 0.0 ||
+            $this->element(3, 2) !== 0.0 ||
+            $this->element(3, 3) !== 1.0) {
+            throw new RuntimeException(
+                'Transformation of a point is only implemented for matrices with (0, 0, 0, 1) as their last row',
+            );
+        }
+
+        return Point::from(
+            $this->transformedCoordinate(0, $point->x, $point->y, $point->z) + $this->elements[0][3],
+            $this->transformedCoordinate(1, $point->x, $point->y, $point->z) + $this->elements[1][3],
+            $this->transformedCoordinate(2, $point->x, $point->y, $point->z) + $this->elements[2][3],
+        );
+    }
+
+    /**
+     * The last row and the last column of the matrix do not affect a vector.
+     *
+     * @throws RuntimeException
+     */
+    public function transformVector(Vector $vector): Vector
+    {
+        $this->ensureCanTransform();
+
+        return Vector::from(
+            $this->transformedCoordinate(0, $vector->x, $vector->y, $vector->z),
+            $this->transformedCoordinate(1, $vector->x, $vector->y, $vector->z),
+            $this->transformedCoordinate(2, $vector->x, $vector->y, $vector->z),
+        );
+    }
+
     public function divideAllElementsBy(float $divisor): self
     {
         $elements = $this->elements;
@@ -232,6 +271,25 @@ final readonly class Matrix
         }
 
         return $this->cofactorMatrix()->transpose()->divideAllElementsBy($determinant);
+    }
+
+    private function transformedCoordinate(int $row, float $x, float $y, float $z): float
+    {
+        return $this->elements[$row][0] * $x +
+               $this->elements[$row][1] * $y +
+               $this->elements[$row][2] * $z;
+    }
+
+    /**
+     * @throws RuntimeException
+     */
+    private function ensureCanTransform(): void
+    {
+        if ($this->size() !== 4) {
+            throw new RuntimeException(
+                'Transformation of points and vectors is only implemented for 4x4 matrices',
+            );
+        }
     }
 
     /**

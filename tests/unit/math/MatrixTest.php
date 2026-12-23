@@ -17,7 +17,9 @@ use PHPUnit\Framework\PropertyBased\ValueGenerator;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Matrix::class)]
+#[UsesClass(Point::class)]
 #[UsesClass(Tuple::class)]
+#[UsesClass(Vector::class)]
 #[Group('math')]
 #[Small]
 final class MatrixTest extends TestCase
@@ -362,6 +364,78 @@ final class MatrixTest extends TestCase
         $this->expectException(RuntimeException::class);
 
         $a->multiplyBy($b);
+    }
+
+    public function test_a_4x4_matrix_can_transform_a_point(): void
+    {
+        $a = Matrix::fromArray(
+            [
+                [1.0, 2.0, 3.0, 4.0],
+                [2.0, 4.0, 4.0, 2.0],
+                [8.0, 6.0, 4.0, 1.0],
+                [0.0, 0.0, 0.0, 1.0],
+            ],
+        );
+
+        $this->assertEquals(Point::from(18.0, 24.0, 33.0), $a->transformPoint(Point::from(1.0, 2.0, 3.0)));
+    }
+
+    public function test_the_last_row_and_the_last_column_of_a_4x4_matrix_do_not_affect_a_vector(): void
+    {
+        $a = Matrix::fromArray(
+            [
+                [1.0, 2.0, 3.0, 4.0],
+                [2.0, 4.0, 4.0, 2.0],
+                [8.0, 6.0, 4.0, 1.0],
+                [5.0, 6.0, 7.0, 8.0],
+            ],
+        );
+
+        $this->assertEquals(Vector::from(14.0, 22.0, 32.0), $a->transformVector(Vector::from(1.0, 2.0, 3.0)));
+    }
+
+    public function test_other_matrices_cannot_transform_a_point(): void
+    {
+        $this->expectException(RuntimeException::class);
+
+        /* @noinspection UnusedFunctionResultInspection */
+        Matrix::identity(3)->transformPoint(Point::from(1.0, 2.0, 3.0));
+    }
+
+    public function test_other_matrices_cannot_transform_a_vector(): void
+    {
+        $this->expectException(RuntimeException::class);
+
+        /* @noinspection UnusedFunctionResultInspection */
+        Matrix::identity(3)->transformVector(Vector::from(1.0, 2.0, 3.0));
+    }
+
+    /**
+     * @param int<0, 3> $column
+     */
+    #[Property]
+    #[TestWith([0, 1.0])]
+    #[TestWith([1, 1.0])]
+    #[TestWith([2, 1.0])]
+    #[TestWith([3, 1.0])]
+    public function test_a_matrix_with_another_last_row_cannot_transform_a_point(
+        int $column,
+        #[ForAllExternal(RaytracerGenerators::class, 'nonZeroCoordinates')]
+        float $difference,
+    ): void {
+        $elements = [
+            [1.0, 0.0, 0.0, 0.0],
+            [0.0, 1.0, 0.0, 0.0],
+            [0.0, 0.0, 1.0, 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ];
+
+        $elements[3][$column] += $difference;
+
+        $this->expectException(RuntimeException::class);
+
+        /* @noinspection UnusedFunctionResultInspection */
+        Matrix::fromArray($elements)->transformPoint(Point::from(1.0, 2.0, 3.0));
     }
 
     public function test_a_matrix_can_be_transposed(): void
