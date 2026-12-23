@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use TypeError;
 
 #[CoversClass(Ray::class)]
 #[UsesClass(Matrix::class)]
@@ -144,6 +145,15 @@ final class RayTest extends TestCase
 
         /* @noinspection UnusedFunctionResultInspection */
         Ray::from($origin, Vector::from(0, 0, 0));
+    }
+
+    public function test_the_origin_and_the_direction_of_a_ray_cannot_be_mixed_up(): void
+    {
+        $this->expectException(TypeError::class);
+
+        /* @noinspection UnusedFunctionResultInspection */
+        // @phpstan-ignore argument.type, argument.type
+        Ray::from(Vector::from(0, 0, 1), Point::from(1, 2, 3));
     }
 
     #[TestWith([0.0, 0.0, 0.0], 'zero vector')]
