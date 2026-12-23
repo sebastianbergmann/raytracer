@@ -139,7 +139,7 @@ final class Material
     /**
      * @throws RuntimeException
      */
-    public function lighting(Shape $object, PointLight $light, Tuple $point, Tuple $eye, Tuple $normal, bool $inShadow): Color
+    public function lighting(Shape $object, PointLight $light, Point $point, Vector $eye, Vector $normal, bool $inShadow): Color
     {
         if ($this->pattern !== null) {
             $color = $this->pattern->patternAt($object, $point);
@@ -154,7 +154,7 @@ final class Material
             return $ambient;
         }
 
-        $lightv           = $light->position()->minus($point)->normalize();
+        $lightv           = $point->vectorTo($light->position())->normalize();
         $light_dot_normal = $lightv->dot($normal);
 
         if ($light_dot_normal < 0) {

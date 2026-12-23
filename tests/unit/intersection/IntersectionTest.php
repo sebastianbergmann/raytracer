@@ -16,11 +16,12 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(IntersectionCollectionIterator::class)]
 #[UsesClass(Material::class)]
 #[UsesClass(Matrix::class)]
+#[UsesClass(Point::class)]
 #[UsesClass(Ray::class)]
 #[UsesClass(Shape::class)]
 #[UsesClass(Sphere::class)]
 #[UsesClass(Transformations::class)]
-#[UsesClass(Tuple::class)]
+#[UsesClass(Vector::class)]
 #[Group('intersection')]
 #[Small]
 final class IntersectionTest extends TestCase
@@ -39,7 +40,7 @@ final class IntersectionTest extends TestCase
 
     public function test_the_hit_when_an_intersection_occurs_on_the_outside(): void
     {
-        $r = Ray::from(Tuple::point(0, 0, -5), Tuple::vector(0, 0, 1));
+        $r = Ray::from(Point::from(0, 0, -5), Vector::from(0, 0, 1));
         $s = Sphere::default();
         $i = Intersection::from(4.0, $s);
 
@@ -47,15 +48,15 @@ final class IntersectionTest extends TestCase
 
         $this->assertSame($comps->t(), $i->t());
         $this->assertSame($comps->shape(), $i->shape());
-        $this->assertTrue($comps->point()->equalTo(Tuple::point(0, 0, -1)));
-        $this->assertTrue($comps->eye()->equalTo(Tuple::vector(0, 0, -1)));
-        $this->assertTrue($comps->normal()->equalTo(Tuple::vector(0, 0, -1)));
+        $this->assertTrue($comps->point()->equalTo(Point::from(0, 0, -1)));
+        $this->assertTrue($comps->eye()->equalTo(Vector::from(0, 0, -1)));
+        $this->assertTrue($comps->normal()->equalTo(Vector::from(0, 0, -1)));
         $this->assertFalse($comps->inside());
     }
 
     public function test_the_hit_when_an_intersection_occurs_on_the_inside(): void
     {
-        $r = Ray::from(Tuple::point(0, 0, 0), Tuple::vector(0, 0, 1));
+        $r = Ray::from(Point::from(0, 0, 0), Vector::from(0, 0, 1));
         $s = Sphere::default();
         $i = Intersection::from(1.0, $s);
 
@@ -63,15 +64,15 @@ final class IntersectionTest extends TestCase
 
         $this->assertSame($comps->t(), $i->t());
         $this->assertSame($comps->shape(), $i->shape());
-        $this->assertTrue($comps->point()->equalTo(Tuple::point(0, 0, 1)));
-        $this->assertTrue($comps->eye()->equalTo(Tuple::vector(0, 0, -1)));
-        $this->assertTrue($comps->normal()->equalTo(Tuple::vector(0, 0, -1)));
+        $this->assertTrue($comps->point()->equalTo(Point::from(0, 0, 1)));
+        $this->assertTrue($comps->eye()->equalTo(Vector::from(0, 0, -1)));
+        $this->assertTrue($comps->normal()->equalTo(Vector::from(0, 0, -1)));
         $this->assertTrue($comps->inside());
     }
 
     public function test_the_hit_should_offset_the_point(): void
     {
-        $ray = Ray::from(Tuple::point(0, 0, -5), Tuple::vector(0, 0, 1));
+        $ray = Ray::from(Point::from(0, 0, -5), Vector::from(0, 0, 1));
 
         $shape = Sphere::default();
         $shape->setTransform(Transformations::translation(0, 0, 1));
@@ -102,8 +103,8 @@ final class IntersectionTest extends TestCase
             // and so does the offset of the point that is used to avoid that
             // a surface casts a shadow on itself
             $this->assertGreaterThanOrEqual(0.0, $comps->normal()->dot($comps->eye()));
-            $this->assertGreaterThan(0.0, $comps->overPoint()->minus($comps->point())->dot($comps->normal()));
-            $this->assertEqualsWithDelta(0.00001, $comps->overPoint()->minus($comps->point())->magnitude(), 0.000000001);
+            $this->assertGreaterThan(0.0, $comps->point()->vectorTo($comps->overPoint())->dot($comps->normal()));
+            $this->assertEqualsWithDelta(0.00001, $comps->point()->vectorTo($comps->overPoint())->magnitude(), 0.000000001);
         }
     }
 
@@ -125,10 +126,10 @@ final class IntersectionTest extends TestCase
     #[Property]
     public function test_a_ray_that_only_touches_a_sphere_is_not_inside_of_the_sphere(int $distance): void
     {
-        $ray   = Ray::from(Tuple::point(0, 1, -$distance), Tuple::vector(0, 0, 1));
+        $ray   = Ray::from(Point::from(0, 1, -$distance), Vector::from(0, 0, 1));
         $comps = Intersection::from($distance, Sphere::default())->prepare($ray);
 
         $this->assertFalse($comps->inside());
-        $this->assertEquals(Tuple::vector(0, 1, 0), $comps->normal());
+        $this->assertEquals(Vector::from(0, 1, 0), $comps->normal());
     }
 }

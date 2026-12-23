@@ -16,9 +16,10 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Color::class)]
 #[UsesClass(Material::class)]
 #[UsesClass(Matrix::class)]
+#[UsesClass(Point::class)]
 #[UsesClass(Shape::class)]
 #[UsesClass(Sphere::class)]
-#[UsesClass(Tuple::class)]
+#[UsesClass(Vector::class)]
 #[UseGenerators(RaytracerGenerators::class)]
 #[Group('material')]
 #[Small]
@@ -37,30 +38,30 @@ final class StripePatternTest extends TestCase
     {
         $pattern = Pattern::stripe($this->white, $this->black);
 
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0, 0, 0))->equalTo($this->white));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0, 1, 0))->equalTo($this->white));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0, 2, 0))->equalTo($this->white));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0, 0, 0))->equalTo($this->white));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0, 1, 0))->equalTo($this->white));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0, 2, 0))->equalTo($this->white));
     }
 
     public function test_a_stripe_pattern_is_constant_in_z(): void
     {
         $pattern = Pattern::stripe($this->white, $this->black);
 
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0, 0, 0))->equalTo($this->white));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0, 0, 1))->equalTo($this->white));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0, 0, 2))->equalTo($this->white));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0, 0, 0))->equalTo($this->white));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0, 0, 1))->equalTo($this->white));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0, 0, 2))->equalTo($this->white));
     }
 
     public function test_a_stripe_pattern_alternates_in_x(): void
     {
         $pattern = Pattern::stripe($this->white, $this->black);
 
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0, 0, 0))->equalTo($this->white));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0.9, 0, 0))->equalTo($this->white));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(1, 0, 0))->equalTo($this->black));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(-0.1, 0, 0))->equalTo($this->black));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(-1, 0, 0))->equalTo($this->black));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(-1.1, 0, 0))->equalTo($this->white));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0, 0, 0))->equalTo($this->white));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0.9, 0, 0))->equalTo($this->white));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(1, 0, 0))->equalTo($this->black));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(-0.1, 0, 0))->equalTo($this->black));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(-1, 0, 0))->equalTo($this->black));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(-1.1, 0, 0))->equalTo($this->white));
     }
 
     /**
@@ -82,13 +83,13 @@ final class StripePatternTest extends TestCase
         $shape   = Sphere::default();
         $x       = $stripe + $eighths / 8;
 
-        $color = $pattern->localPatternAt($shape, Tuple::point($x, $y, $z));
+        $color = $pattern->localPatternAt($shape, Point::from($x, $y, $z));
 
-        $this->assertSame($a, $pattern->localPatternAt($shape, Tuple::point($eighths / 8, $y, $z)));
-        $this->assertSame($color, $pattern->localPatternAt($shape, Tuple::point($x, 0, 0)));
-        $this->assertSame($color, $pattern->localPatternAt($shape, Tuple::point((float) $stripe, $y, $z)));
-        $this->assertNotSame($color, $pattern->localPatternAt($shape, Tuple::point($x + 1, $y, $z)));
-        $this->assertSame($color, $pattern->localPatternAt($shape, Tuple::point($x + 2, $y, $z)));
+        $this->assertSame($a, $pattern->localPatternAt($shape, Point::from($eighths / 8, $y, $z)));
+        $this->assertSame($color, $pattern->localPatternAt($shape, Point::from($x, 0, 0)));
+        $this->assertSame($color, $pattern->localPatternAt($shape, Point::from((float) $stripe, $y, $z)));
+        $this->assertNotSame($color, $pattern->localPatternAt($shape, Point::from($x + 1, $y, $z)));
+        $this->assertSame($color, $pattern->localPatternAt($shape, Point::from($x + 2, $y, $z)));
     }
 
     #[Property]
@@ -99,7 +100,7 @@ final class StripePatternTest extends TestCase
         $pattern = Pattern::stripe($this->white, $this->black);
 
         $this->assertContains(
-            $pattern->localPatternAt(Sphere::default(), Tuple::point($x, $y, $z)),
+            $pattern->localPatternAt(Sphere::default(), Point::from($x, $y, $z)),
             [$this->white, $this->black],
         );
     }

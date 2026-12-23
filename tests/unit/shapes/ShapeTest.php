@@ -16,9 +16,10 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(IntersectionCollection::class)]
 #[UsesClass(Material::class)]
 #[UsesClass(Matrix::class)]
+#[UsesClass(Point::class)]
 #[UsesClass(Ray::class)]
 #[UsesClass(Transformations::class)]
-#[UsesClass(Tuple::class)]
+#[UsesClass(Vector::class)]
 #[Group('shape')]
 #[Small]
 final class ShapeTest extends TestCase
@@ -63,7 +64,7 @@ final class ShapeTest extends TestCase
 
     public function test_intersecting_a_scaled_shape_with_a_ray(): void
     {
-        $ray   = Ray::from(Tuple::point(0, 0, -5), Tuple::vector(0, 0, 1));
+        $ray   = Ray::from(Point::from(0, 0, -5), Vector::from(0, 0, 1));
         $shape = TestShape::default();
 
         $shape->setTransform(Transformations::scaling(2, 2, 2));
@@ -71,13 +72,13 @@ final class ShapeTest extends TestCase
         /* @noinspection UnusedFunctionResultInspection */
         $shape->intersect($ray);
 
-        $this->assertTrue($shape->savedRay()->origin()->equalTo(Tuple::point(0, 0, -2.5)));
-        $this->assertTrue($shape->savedRay()->direction()->equalTo(Tuple::vector(0, 0, 0.5)));
+        $this->assertTrue($shape->savedRay()->origin()->equalTo(Point::from(0, 0, -2.5)));
+        $this->assertTrue($shape->savedRay()->direction()->equalTo(Vector::from(0, 0, 0.5)));
     }
 
     public function test_intersecting_a_translated_shape_with_a_ray(): void
     {
-        $ray = Ray::from(Tuple::point(0, 0, -5), Tuple::vector(0, 0, 1));
+        $ray = Ray::from(Point::from(0, 0, -5), Vector::from(0, 0, 1));
 
         $shape = TestShape::default();
         $shape->setTransform(Transformations::translation(5, 0, 0));
@@ -85,8 +86,8 @@ final class ShapeTest extends TestCase
         /* @noinspection UnusedFunctionResultInspection */
         $shape->intersect($ray);
 
-        $this->assertTrue($shape->savedRay()->origin()->equalTo(Tuple::point(-5, 0, -5)));
-        $this->assertTrue($shape->savedRay()->direction()->equalTo(Tuple::vector(0, 0, 1)));
+        $this->assertTrue($shape->savedRay()->origin()->equalTo(Point::from(-5, 0, -5)));
+        $this->assertTrue($shape->savedRay()->direction()->equalTo(Vector::from(0, 0, 1)));
     }
 
     public function test_computing_the_normal_on_a_translated_shape(): void
@@ -94,9 +95,9 @@ final class ShapeTest extends TestCase
         $shape = TestShape::default();
         $shape->setTransform(Transformations::translation(0, 1, 0));
 
-        $normal = $shape->normalAt(Tuple::point(0, 1.70711, -0.70711));
+        $normal = $shape->normalAt(Point::from(0, 1.70711, -0.70711));
 
-        $this->assertTrue($normal->equalTo(Tuple::vector(0, 0.70711, -0.70711), 0.00001));
+        $this->assertTrue($normal->equalTo(Vector::from(0, 0.70711, -0.70711), 0.00001));
     }
 
     public function test_computing_the_normal_on_a_transformed_shape(): void
@@ -104,9 +105,9 @@ final class ShapeTest extends TestCase
         $shape = TestShape::default();
         $shape->setTransform(Transformations::scaling(1, 0.5, 1)->multiply(Transformations::rotationAroundZ(M_PI / 5)));
 
-        $normal = $shape->normalAt(Tuple::point(0, sqrt(2) / 2, -sqrt(2) / 2));
+        $normal = $shape->normalAt(Point::from(0, sqrt(2) / 2, -sqrt(2) / 2));
 
-        $this->assertTrue($normal->equalTo(Tuple::vector(0, 0.97014, -0.24254), 0.00001));
+        $this->assertTrue($normal->equalTo(Vector::from(0, 0.97014, -0.24254), 0.00001));
     }
 
     #[Property]
@@ -129,7 +130,7 @@ final class ShapeTest extends TestCase
     #[Property]
     public function test_the_normal_on_a_transformed_shape_is_a_unit_vector(
         #[ForAllExternal(RaytracerGenerators::class, 'nearNonZeroVectors')]
-        Tuple $fromOriginToPoint,
+        Vector $fromOriginToPoint,
         #[ForAllExternal(RaytracerGenerators::class, 'transformations')]
         Matrix $transformation,
     ): void {
@@ -137,10 +138,9 @@ final class ShapeTest extends TestCase
 
         $shape->setTransform($transformation);
 
-        $point  = Tuple::point($fromOriginToPoint->x, $fromOriginToPoint->y, $fromOriginToPoint->z);
-        $normal = $shape->normalAt($transformation->multiplyBy($point));
+        $point  = Point::from($fromOriginToPoint->x, $fromOriginToPoint->y, $fromOriginToPoint->z);
+        $normal = $shape->normalAt($transformation->transformPoint($point));
 
-        $this->assertTrue($normal->isVector());
         $this->assertEqualsWithDelta(1.0, $normal->magnitude(), 0.000000001);
     }
 

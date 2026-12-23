@@ -17,9 +17,10 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Color::class)]
 #[UsesClass(Material::class)]
 #[UsesClass(Matrix::class)]
+#[UsesClass(Point::class)]
 #[UsesClass(Shape::class)]
 #[UsesClass(Sphere::class)]
-#[UsesClass(Tuple::class)]
+#[UsesClass(Vector::class)]
 #[UseGenerators(RaytracerGenerators::class)]
 #[Group('material')]
 #[Small]
@@ -38,10 +39,10 @@ final class GradientPatternTest extends TestCase
     {
         $pattern = Pattern::gradient($this->white, $this->black);
 
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0, 0, 0))->equalTo(Color::from(1, 1, 1)));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0.25, 0, 0))->equalTo(Color::from(0.75, 0.75, 0.75)));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0.5, 0, 0))->equalTo(Color::from(0.5, 0.5, 0.5)));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0.75, 0, 0))->equalTo(Color::from(0.25, 0.25, 0.25)));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0, 0, 0))->equalTo(Color::from(1, 1, 1)));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0.25, 0, 0))->equalTo(Color::from(0.75, 0.75, 0.75)));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0.5, 0, 0))->equalTo(Color::from(0.5, 0.5, 0.5)));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0.75, 0, 0))->equalTo(Color::from(0.25, 0.25, 0.25)));
     }
 
     /**
@@ -62,11 +63,11 @@ final class GradientPatternTest extends TestCase
         $pattern = Pattern::gradient($a, $b);
         $shape   = Sphere::default();
 
-        $color = $pattern->localPatternAt($shape, Tuple::point($x + $eighths / 8, $y, $z));
+        $color = $pattern->localPatternAt($shape, Point::from($x + $eighths / 8, $y, $z));
 
-        $this->assertEquals($a, $pattern->localPatternAt($shape, Tuple::point((float) $x, $y, $z)));
-        $this->assertEquals($a->plus($b)->multiplyBy(0.5), $pattern->localPatternAt($shape, Tuple::point($x + 0.5, $y, $z)));
-        $this->assertEquals($color, $pattern->localPatternAt($shape, Tuple::point($eighths / 8, 0, 0)));
+        $this->assertEquals($a, $pattern->localPatternAt($shape, Point::from((float) $x, $y, $z)));
+        $this->assertEquals($a->plus($b)->multiplyBy(0.5), $pattern->localPatternAt($shape, Point::from($x + 0.5, $y, $z)));
+        $this->assertEquals($color, $pattern->localPatternAt($shape, Point::from($eighths / 8, 0, 0)));
 
         $this->assertGreaterThanOrEqual(min($a->red(), $b->red()), $color->red());
         $this->assertLessThanOrEqual(max($a->red(), $b->red()), $color->red());

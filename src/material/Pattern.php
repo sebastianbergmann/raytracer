@@ -43,13 +43,13 @@ abstract class Pattern
     /**
      * @throws RuntimeException
      */
-    public function patternAt(Shape $object, Tuple $worldPoint): Color
+    public function patternAt(Shape $object, Point $worldPoint): Color
     {
-        $objectPoint  = $object->transform()->inverse()->multiplyBy($worldPoint);
-        $patternPoint = $this->transform->inverse()->multiplyBy($objectPoint);
+        $objectPoint  = $object->transform()->inverse()->transformPoint($worldPoint);
+        $patternPoint = $this->transform->inverse()->transformPoint($objectPoint);
 
         return $this->localPatternAt($object, $patternPoint);
     }
 
-    abstract public function localPatternAt(Shape $object, Tuple $point): Color;
+    abstract public function localPatternAt(Shape $object, Point $point): Color;
 }

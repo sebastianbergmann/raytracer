@@ -27,9 +27,10 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Color::class)]
 #[UsesClass(Material::class)]
 #[UsesClass(Matrix::class)]
+#[UsesClass(Point::class)]
 #[UsesClass(Shape::class)]
 #[UsesClass(Sphere::class)]
-#[UsesClass(Tuple::class)]
+#[UsesClass(Vector::class)]
 #[Group('intersection')]
 #[Small]
 final class IntersectionCollectionTest extends TestCase

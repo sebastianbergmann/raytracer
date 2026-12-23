@@ -13,10 +13,11 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Color::class)]
 #[UsesClass(Material::class)]
 #[UsesClass(Matrix::class)]
+#[UsesClass(Point::class)]
 #[UsesClass(Shape::class)]
 #[UsesClass(Sphere::class)]
 #[UsesClass(Transformations::class)]
-#[UsesClass(Tuple::class)]
+#[UsesClass(Vector::class)]
 #[Group('material')]
 #[Small]
 final class PatternTest extends TestCase
@@ -45,7 +46,7 @@ final class PatternTest extends TestCase
 
         $pattern = TestPattern::default();
 
-        $this->assertTrue($pattern->patternAt($object, Tuple::point(2, 3, 4))->equalTo(Color::from(1, 1.5, 2)));
+        $this->assertTrue($pattern->patternAt($object, Point::from(2, 3, 4))->equalTo(Color::from(1, 1.5, 2)));
     }
 
     public function test_a_pattern_with_a_pattern_transformation(): void
@@ -55,7 +56,7 @@ final class PatternTest extends TestCase
         $pattern = TestPattern::default();
         $pattern->setTransform(Transformations::scaling(2, 2, 2));
 
-        $this->assertTrue($pattern->patternAt($object, Tuple::point(2, 3, 4))->equalTo(Color::from(1, 1.5, 2)));
+        $this->assertTrue($pattern->patternAt($object, Point::from(2, 3, 4))->equalTo(Color::from(1, 1.5, 2)));
     }
 
     public function test_a_pattern_with_both_an_object_and_a_pattern_transformation(): void
@@ -66,13 +67,13 @@ final class PatternTest extends TestCase
         $pattern = TestPattern::default();
         $pattern->setTransform(Transformations::translation(0.5, 1, 1.5));
 
-        $this->assertTrue($pattern->patternAt($object, Tuple::point(2.5, 3, 3.5))->equalTo(Color::from(0.75, 0.5, 0.25)));
+        $this->assertTrue($pattern->patternAt($object, Point::from(2.5, 3, 3.5))->equalTo(Color::from(0.75, 0.5, 0.25)));
     }
 
     #[Property]
     public function test_a_pattern_is_evaluated_at_the_point_that_is_transformed_back_from_world_space_to_the_space_of_the_pattern(
         #[ForAllExternal(RaytracerGenerators::class, 'nearPoints')]
-        Tuple $point,
+        Point $point,
         #[ForAllExternal(RaytracerGenerators::class, 'transformations')]
         Matrix $transformationOfShape,
         #[ForAllExternal(RaytracerGenerators::class, 'transformations')]
@@ -84,7 +85,7 @@ final class PatternTest extends TestCase
         $shape->setTransform($transformationOfShape);
         $pattern->setTransform($transformationOfPattern);
 
-        $pointInWorldSpace = $transformationOfShape->multiply($transformationOfPattern)->multiplyBy($point);
+        $pointInWorldSpace = $transformationOfShape->multiply($transformationOfPattern)->transformPoint($point);
 
         $this->assertEqualsWithDelta(
             Color::from($point->x, $point->y, $point->z),

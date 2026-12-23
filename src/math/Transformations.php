@@ -81,9 +81,9 @@ final readonly class Transformations
     /**
      * @throws RuntimeException
      */
-    public static function view(Tuple $from, Tuple $to, Tuple $up): Matrix
+    public static function view(Point $from, Point $to, Vector $up): Matrix
     {
-        $forward = $to->minus($from)->normalize();
+        $forward = $from->vectorTo($to)->normalize();
         $upn     = $up->normalize();
         $left    = $forward->cross($upn);
         $trueUp  = $left->cross($forward);

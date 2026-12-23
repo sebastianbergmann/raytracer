@@ -9,7 +9,7 @@ final class World
     public static function default(): self
     {
         $light = PointLight::from(
-            Tuple::point(-10, 10, -10),
+            Point::from(-10, 10, -10),
             Color::from(1, 1, 1),
         );
 
@@ -110,9 +110,9 @@ final class World
      * @throws RuntimeException
      * @throws WorldHasNoLightException
      */
-    public function isShadowed(Tuple $point): bool
+    public function isShadowed(Point $point): bool
     {
-        $v             = $this->light()->position()->minus($point);
+        $v             = $point->vectorTo($this->light()->position());
         $distance      = $v->magnitude();
         $direction     = $v->normalize();
         $ray           = Ray::from($point, $direction);

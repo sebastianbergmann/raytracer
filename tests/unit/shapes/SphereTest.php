@@ -19,10 +19,11 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(IntersectionCollectionIterator::class)]
 #[UsesClass(Material::class)]
 #[UsesClass(Matrix::class)]
+#[UsesClass(Point::class)]
 #[UsesClass(Ray::class)]
 #[UsesClass(Shape::class)]
 #[UsesClass(Transformations::class)]
-#[UsesClass(Tuple::class)]
+#[UsesClass(Vector::class)]
 #[Group('shape')]
 #[Small]
 final class SphereTest extends TestCase
@@ -31,15 +32,15 @@ final class SphereTest extends TestCase
     {
         $s = Sphere::default();
 
-        $this->assertTrue($s->origin()->equalTo(Tuple::point(0, 0, 0)));
+        $this->assertTrue($s->origin()->equalTo(Point::from(0, 0, 0)));
         $this->assertSame(1.0, $s->radius());
     }
 
     public function test_a_ray_intersects_a_sphere_at_two_points(): void
     {
         $r = Ray::from(
-            Tuple::point(0, 0, -5),
-            Tuple::vector(0, 0, 1),
+            Point::from(0, 0, -5),
+            Vector::from(0, 0, 1),
         );
 
         $s = Sphere::default();
@@ -58,8 +59,8 @@ final class SphereTest extends TestCase
     public function test_a_ray_intersects_a_sphere_at_a_tangent(): void
     {
         $r = Ray::from(
-            Tuple::point(0, 1, -5),
-            Tuple::vector(0, 0, 1),
+            Point::from(0, 1, -5),
+            Vector::from(0, 0, 1),
         );
 
         $s = Sphere::default();
@@ -78,8 +79,8 @@ final class SphereTest extends TestCase
     public function test_a_ray_misses_a_sphere(): void
     {
         $r = Ray::from(
-            Tuple::point(0, 2, -5),
-            Tuple::vector(0, 0, 1),
+            Point::from(0, 2, -5),
+            Vector::from(0, 0, 1),
         );
 
         $xs = Sphere::default()->intersect($r);
@@ -90,8 +91,8 @@ final class SphereTest extends TestCase
     public function test_a_ray_originates_inside_a_sphere(): void
     {
         $r = Ray::from(
-            Tuple::point(0, 0, 0),
-            Tuple::vector(0, 0, 1),
+            Point::from(0, 0, 0),
+            Vector::from(0, 0, 1),
         );
 
         $s = Sphere::default();
@@ -110,8 +111,8 @@ final class SphereTest extends TestCase
     public function test_a_sphere_is_behind_a_ray(): void
     {
         $r = Ray::from(
-            Tuple::point(0, 0, 5),
-            Tuple::vector(0, 0, 1),
+            Point::from(0, 0, 5),
+            Vector::from(0, 0, 1),
         );
 
         $xs = Sphere::default()->intersect($r);
@@ -124,37 +125,36 @@ final class SphereTest extends TestCase
 
     public function test_the_normal_on_a_sphere_at_a_point_on_the_x_axis(): void
     {
-        $n = Sphere::default()->normalAt(Tuple::point(1, 0, 0));
+        $n = Sphere::default()->normalAt(Point::from(1, 0, 0));
 
-        $this->assertTrue($n->equalTo(Tuple::vector(1, 0, 0)));
+        $this->assertTrue($n->equalTo(Vector::from(1, 0, 0)));
     }
 
     public function test_the_normal_on_a_sphere_at_a_point_on_the_y_axis(): void
     {
-        $n = Sphere::default()->normalAt(Tuple::point(0, 1, 0));
+        $n = Sphere::default()->normalAt(Point::from(0, 1, 0));
 
-        $this->assertTrue($n->equalTo(Tuple::vector(0, 1, 0)));
+        $this->assertTrue($n->equalTo(Vector::from(0, 1, 0)));
     }
 
     public function test_the_normal_on_a_sphere_at_a_point_on_the_z_axis(): void
     {
-        $n = Sphere::default()->normalAt(Tuple::point(0, 0, 1));
+        $n = Sphere::default()->normalAt(Point::from(0, 0, 1));
 
-        $this->assertTrue($n->equalTo(Tuple::vector(0, 0, 1)));
+        $this->assertTrue($n->equalTo(Vector::from(0, 0, 1)));
     }
 
     public function test_the_normal_on_a_sphere_at_a_nonaxial_point(): void
     {
-        $n = Sphere::default()->normalAt(Tuple::point(sqrt(3) / 3, sqrt(3) / 3, sqrt(3) / 3));
+        $n = Sphere::default()->normalAt(Point::from(sqrt(3) / 3, sqrt(3) / 3, sqrt(3) / 3));
 
-        $this->assertTrue($n->equalTo(Tuple::vector(sqrt(3) / 3, sqrt(3) / 3, sqrt(3) / 3)));
+        $this->assertTrue($n->equalTo(Vector::from(sqrt(3) / 3, sqrt(3) / 3, sqrt(3) / 3)));
     }
 
     public function test_the_normal_is_a_normalized_vector(): void
     {
-        $n = Sphere::default()->normalAt(Tuple::point(sqrt(3) / 3, sqrt(3) / 3, sqrt(3) / 3));
+        $n = Sphere::default()->normalAt(Point::from(sqrt(3) / 3, sqrt(3) / 3, sqrt(3) / 3));
 
-        $this->assertTrue($n->isVector());
         $this->assertTrue($n->equalTo($n->normalize()));
     }
 
@@ -186,7 +186,7 @@ final class SphereTest extends TestCase
 
             $this->assertEqualsWithDelta(
                 $sphere->radius(),
-                $ray->position($x->t())->minus($sphere->origin())->magnitude(),
+                $sphere->origin()->vectorTo($ray->position($x->t()))->magnitude(),
                 0.000000001,
             );
         }
@@ -204,7 +204,7 @@ final class SphereTest extends TestCase
         // The distance of a line from a point is the magnitude of the cross
         // product of a vector from the point to the line and the direction
         // of the line, divided by the magnitude of the direction
-        $product = $ray->origin()->minus($sphere->origin())->cross($ray->direction());
+        $product = $sphere->origin()->vectorTo($ray->origin())->cross($ray->direction());
 
         $isNotFartherAwayThanTheRadius = $product->dot($product) <= $sphere->radius() ** 2 * $ray->direction()->dot($ray->direction());
 
@@ -227,9 +227,9 @@ final class SphereTest extends TestCase
     #[Property]
     public function test_a_ray_that_starts_inside_a_sphere_intersects_it_behind_and_in_front_of_its_origin(
         #[ForAllExternal(RaytracerGenerators::class, 'pointsInsideTheUnitSphere')]
-        Tuple $origin,
+        Point $origin,
         #[ForAllExternal(RaytracerGenerators::class, 'nearNonZeroVectors')]
-        Tuple $direction,
+        Vector $direction,
     ): void {
         $xs = Sphere::default()->intersect(Ray::from($origin, $direction));
 
@@ -285,9 +285,9 @@ final class SphereTest extends TestCase
     #[Property]
     public function test_the_normal_on_a_sphere_is_a_unit_vector_that_is_perpendicular_to_the_surface_of_the_sphere(
         #[ForAllExternal(RaytracerGenerators::class, 'unitVectors')]
-        Tuple $fromCenterToSurface,
+        Vector $fromCenterToSurface,
         #[ForAllExternal(RaytracerGenerators::class, 'nearNonZeroVectors')]
-        Tuple $v,
+        Vector $v,
         #[ForAllExternal(RaytracerGenerators::class, 'transformations')]
         Matrix $transformation,
     ): void {
@@ -298,15 +298,14 @@ final class SphereTest extends TestCase
         // A point on the surface of the unit sphere and a vector that is
         // tangent to the unit sphere at this point, before and after the
         // unit sphere is transformed
-        $point   = Tuple::point($fromCenterToSurface->x, $fromCenterToSurface->y, $fromCenterToSurface->z);
+        $point   = Point::from($fromCenterToSurface->x, $fromCenterToSurface->y, $fromCenterToSurface->z);
         $tangent = $fromCenterToSurface->cross($v);
 
-        $transformedPoint   = $transformation->multiplyBy($point);
-        $transformedTangent = $transformation->multiplyBy($tangent);
+        $transformedPoint   = $transformation->transformPoint($point);
+        $transformedTangent = $transformation->transformVector($tangent);
 
         $normal = $sphere->normalAt($transformedPoint);
 
-        $this->assertTrue($normal->isVector());
         $this->assertEqualsWithDelta(1.0, $normal->magnitude(), 0.000000001);
         $this->assertEqualsWithDelta(0.0, $normal->dot($transformedTangent), 0.000000001 * (1 + $transformedTangent->magnitude()));
         $this->assertEqualsWithDelta($fromCenterToSurface, Sphere::default()->normalAt($point), 0.000000001);

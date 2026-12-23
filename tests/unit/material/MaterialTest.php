@@ -18,23 +18,24 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Color::class)]
 #[UsesClass(Matrix::class)]
 #[UsesClass(Pattern::class)]
+#[UsesClass(Point::class)]
 #[UsesClass(PointLight::class)]
 #[UsesClass(Shape::class)]
 #[UsesClass(Sphere::class)]
 #[UsesClass(StripePattern::class)]
-#[UsesClass(Tuple::class)]
+#[UsesClass(Vector::class)]
 #[UseGenerators(RaytracerGenerators::class)]
 #[Group('material')]
 #[Small]
 final class MaterialTest extends TestCase
 {
     private Material $material;
-    private Tuple $position;
+    private Point $position;
 
     protected function setUp(): void
     {
         $this->material = Material::default();
-        $this->position = Tuple::point(0, 0, 0);
+        $this->position = Point::from(0, 0, 0);
     }
 
     public function test_the_default_material(): void
@@ -93,9 +94,9 @@ final class MaterialTest extends TestCase
 
     public function test_lighting_with_the_eye_between_the_light_and_the_surface(): void
     {
-        $eye    = Tuple::vector(0, 0, -1);
-        $normal = Tuple::vector(0, 0, -1);
-        $light  = PointLight::from(Tuple::point(0, 0, -10), Color::from(1, 1, 1));
+        $eye    = Vector::from(0, 0, -1);
+        $normal = Vector::from(0, 0, -1);
+        $light  = PointLight::from(Point::from(0, 0, -10), Color::from(1, 1, 1));
 
         $result = $this->material->lighting(Sphere::default(), $light, $this->position, $eye, $normal, false);
 
@@ -105,9 +106,9 @@ final class MaterialTest extends TestCase
     #[TestDox('Lighting with the eye between the light and the surface, eye offset 45°')]
     public function test_lighting_with_the_eye_between_the_light_and_the_surface_eye_offset_45_degrees(): void
     {
-        $eye    = Tuple::vector(0, sqrt(2) / 2, -sqrt(2) / 2);
-        $normal = Tuple::vector(0, 0, -1);
-        $light  = PointLight::from(Tuple::point(0, 0, -10), Color::from(1, 1, 1));
+        $eye    = Vector::from(0, sqrt(2) / 2, -sqrt(2) / 2);
+        $normal = Vector::from(0, 0, -1);
+        $light  = PointLight::from(Point::from(0, 0, -10), Color::from(1, 1, 1));
 
         $result = $this->material->lighting(Sphere::default(), $light, $this->position, $eye, $normal, false);
 
@@ -117,9 +118,9 @@ final class MaterialTest extends TestCase
     #[TestDox('Lighting with the eye opposite the surface, light offset 45°')]
     public function test_lighting_with_the_eye_opposite_the_surface_light_offset_45_degrees(): void
     {
-        $eye    = Tuple::vector(0, 0, -1);
-        $normal = Tuple::vector(0, 0, -1);
-        $light  = PointLight::from(Tuple::point(0, 10, -10), Color::from(1, 1, 1));
+        $eye    = Vector::from(0, 0, -1);
+        $normal = Vector::from(0, 0, -1);
+        $light  = PointLight::from(Point::from(0, 10, -10), Color::from(1, 1, 1));
 
         $result = $this->material->lighting(Sphere::default(), $light, $this->position, $eye, $normal, false);
 
@@ -128,9 +129,9 @@ final class MaterialTest extends TestCase
 
     public function test_lighting_with_the_eye_in_the_path_of_the_reflection_vector(): void
     {
-        $eye    = Tuple::vector(0, -sqrt(2) / 2, -sqrt(2) / 2);
-        $normal = Tuple::vector(0, 0, -1);
-        $light  = PointLight::from(Tuple::point(0, 10, -10), Color::from(1, 1, 1));
+        $eye    = Vector::from(0, -sqrt(2) / 2, -sqrt(2) / 2);
+        $normal = Vector::from(0, 0, -1);
+        $light  = PointLight::from(Point::from(0, 10, -10), Color::from(1, 1, 1));
 
         $result = $this->material->lighting(Sphere::default(), $light, $this->position, $eye, $normal, false);
 
@@ -139,9 +140,9 @@ final class MaterialTest extends TestCase
 
     public function test_lighting_with_the_light_behind_the_surface(): void
     {
-        $eye    = Tuple::vector(0, 0, -1);
-        $normal = Tuple::vector(0, 0, -1);
-        $light  = PointLight::from(Tuple::point(0, 0, 110), Color::from(1, 1, 1));
+        $eye    = Vector::from(0, 0, -1);
+        $normal = Vector::from(0, 0, -1);
+        $light  = PointLight::from(Point::from(0, 0, 110), Color::from(1, 1, 1));
 
         $result = $this->material->lighting(Sphere::default(), $light, $this->position, $eye, $normal, false);
 
@@ -150,9 +151,9 @@ final class MaterialTest extends TestCase
 
     public function test_lighting_with_the_surface_in_shadow(): void
     {
-        $eye    = Tuple::vector(0, 0, -1);
-        $normal = Tuple::vector(0, 0, -1);
-        $light  = PointLight::from(Tuple::point(0, 0, -10), Color::from(1, 1, 1));
+        $eye    = Vector::from(0, 0, -1);
+        $normal = Vector::from(0, 0, -1);
+        $light  = PointLight::from(Point::from(0, 0, -10), Color::from(1, 1, 1));
 
         $result = $this->material->lighting(Sphere::default(), $light, $this->position, $eye, $normal, true);
 
@@ -167,31 +168,31 @@ final class MaterialTest extends TestCase
         $material->setSpecular(0);
         $material->setPattern(Pattern::stripe(Color::from(1, 1, 1), Color::from(0, 0, 0)));
 
-        $eyev    = Tuple::vector(0, 0, -1);
-        $normalv = Tuple::vector(0, 0, -1);
-        $light   = PointLight::from(Tuple::point(0, 0, -10), Color::from(1, 1, 1));
+        $eyev    = Vector::from(0, 0, -1);
+        $normalv = Vector::from(0, 0, -1);
+        $light   = PointLight::from(Point::from(0, 0, -10), Color::from(1, 1, 1));
 
-        $this->assertTrue($material->lighting(Sphere::default(), $light, Tuple::point(0.9, 0, 0), $eyev, $normalv, false)->equalTo(Color::from(1, 1, 1)));
-        $this->assertTrue($material->lighting(Sphere::default(), $light, Tuple::point(1.1, 0, 0), $eyev, $normalv, false)->equalTo(Color::from(0, 0, 0)));
+        $this->assertTrue($material->lighting(Sphere::default(), $light, Point::from(0.9, 0, 0), $eyev, $normalv, false)->equalTo(Color::from(1, 1, 1)));
+        $this->assertTrue($material->lighting(Sphere::default(), $light, Point::from(1.1, 0, 0), $eyev, $normalv, false)->equalTo(Color::from(0, 0, 0)));
     }
 
     #[Property]
     public function test_a_point_in_shadow_is_lit_the_same_from_wherever_it_is_looked_at_and_whatever_its_surface_faces(
         Material $material,
         #[ForAllExternal(RaytracerGenerators::class, 'nearPoints')]
-        Tuple $point,
+        Point $point,
         #[ForAllExternal(RaytracerGenerators::class, 'nearNonZeroVectors')]
-        Tuple $fromPointToLight,
+        Vector $fromPointToLight,
         #[ForAllExternal(RaytracerGenerators::class, 'displayableColors')]
         Color $intensity,
         #[ForAllExternal(RaytracerGenerators::class, 'unitVectors')]
-        Tuple $eye,
+        Vector $eye,
         #[ForAllExternal(RaytracerGenerators::class, 'unitVectors')]
-        Tuple $normal,
+        Vector $normal,
         #[ForAllExternal(RaytracerGenerators::class, 'unitVectors')]
-        Tuple $otherEye,
+        Vector $otherEye,
         #[ForAllExternal(RaytracerGenerators::class, 'unitVectors')]
-        Tuple $otherNormal,
+        Vector $otherNormal,
     ): void {
         $shape = Sphere::default();
         $light = PointLight::from($point->plus($fromPointToLight), $intensity);
@@ -206,15 +207,15 @@ final class MaterialTest extends TestCase
     public function test_a_point_is_never_brighter_when_it_is_in_shadow(
         Material $material,
         #[ForAllExternal(RaytracerGenerators::class, 'nearPoints')]
-        Tuple $point,
+        Point $point,
         #[ForAllExternal(RaytracerGenerators::class, 'nearNonZeroVectors')]
-        Tuple $fromPointToLight,
+        Vector $fromPointToLight,
         #[ForAllExternal(RaytracerGenerators::class, 'displayableColors')]
         Color $intensity,
         #[ForAllExternal(RaytracerGenerators::class, 'unitVectors')]
-        Tuple $eye,
+        Vector $eye,
         #[ForAllExternal(RaytracerGenerators::class, 'unitVectors')]
-        Tuple $normal,
+        Vector $normal,
     ): void {
         $shape = Sphere::default();
         $light = PointLight::from($point->plus($fromPointToLight), $intensity);
@@ -234,15 +235,15 @@ final class MaterialTest extends TestCase
     public function test_a_point_is_lit_as_if_it_were_in_shadow_when_the_light_is_behind_its_surface(
         Material $material,
         #[ForAllExternal(RaytracerGenerators::class, 'nearPoints')]
-        Tuple $point,
+        Point $point,
         #[ForAllExternal(RaytracerGenerators::class, 'displayableColors')]
         Color $intensity,
         #[ForAllExternal(RaytracerGenerators::class, 'unitVectors')]
-        Tuple $eye,
+        Vector $eye,
         #[ForAllExternal(RaytracerGenerators::class, 'unitVectors')]
-        Tuple $normal,
+        Vector $normal,
         #[ForAllExternal(RaytracerGenerators::class, 'nearNonZeroVectors')]
-        Tuple $v,
+        Vector $v,
         #[ForAllExternal(RaytracerGenerators::class, 'scalingFactors')]
         float $distance,
     ): void {
@@ -266,15 +267,15 @@ final class MaterialTest extends TestCase
     public function test_a_light_that_is_brighter_by_a_factor_lights_a_point_brighter_by_this_factor(
         Material $material,
         #[ForAllExternal(RaytracerGenerators::class, 'nearPoints')]
-        Tuple $point,
+        Point $point,
         #[ForAllExternal(RaytracerGenerators::class, 'nearNonZeroVectors')]
-        Tuple $fromPointToLight,
+        Vector $fromPointToLight,
         #[ForAllExternal(RaytracerGenerators::class, 'displayableColors')]
         Color $intensity,
         #[ForAllExternal(RaytracerGenerators::class, 'unitVectors')]
-        Tuple $eye,
+        Vector $eye,
         #[ForAllExternal(RaytracerGenerators::class, 'unitVectors')]
-        Tuple $normal,
+        Vector $normal,
         #[ForAllExternal(RaytracerGenerators::class, 'scalingFactors')]
         float $factor,
         bool $inShadow,
@@ -294,17 +295,17 @@ final class MaterialTest extends TestCase
     public function test_a_point_of_a_material_without_specular_reflection_is_lit_the_same_from_wherever_it_is_looked_at(
         Material $material,
         #[ForAllExternal(RaytracerGenerators::class, 'nearPoints')]
-        Tuple $point,
+        Point $point,
         #[ForAllExternal(RaytracerGenerators::class, 'nearNonZeroVectors')]
-        Tuple $fromPointToLight,
+        Vector $fromPointToLight,
         #[ForAllExternal(RaytracerGenerators::class, 'displayableColors')]
         Color $intensity,
         #[ForAllExternal(RaytracerGenerators::class, 'unitVectors')]
-        Tuple $eye,
+        Vector $eye,
         #[ForAllExternal(RaytracerGenerators::class, 'unitVectors')]
-        Tuple $otherEye,
+        Vector $otherEye,
         #[ForAllExternal(RaytracerGenerators::class, 'unitVectors')]
-        Tuple $normal,
+        Vector $normal,
     ): void {
         $shape = Sphere::default();
         $light = PointLight::from($point->plus($fromPointToLight), $intensity);
@@ -319,9 +320,9 @@ final class MaterialTest extends TestCase
 
     public function test_lighting_with_the_light_in_the_plane_of_the_surface_and_the_eye_in_the_path_of_the_reflection_vector(): void
     {
-        $eye    = Tuple::vector(0, 0, 1);
-        $normal = Tuple::vector(0, 1, 0);
-        $light  = PointLight::from(Tuple::point(0, 0, -10), Color::from(1, 1, 1));
+        $eye    = Vector::from(0, 0, 1);
+        $normal = Vector::from(0, 1, 0);
+        $light  = PointLight::from(Point::from(0, 0, -10), Color::from(1, 1, 1));
 
         $result = $this->material->lighting(Sphere::default(), $light, $this->position, $eye, $normal, false);
 
@@ -335,9 +336,9 @@ final class MaterialTest extends TestCase
     #[TestWith([0], 'no shininess')]
     public function test_there_is_no_specular_reflection_towards_an_eye_that_is_perpendicular_to_the_reflection_vector(int $shininess): void
     {
-        $eye    = Tuple::vector(0, 0, -1);
-        $normal = Tuple::vector(0, 1, 0);
-        $light  = PointLight::from(Tuple::point(0, 10, 0), Color::from(1, 1, 1));
+        $eye    = Vector::from(0, 0, -1);
+        $normal = Vector::from(0, 1, 0);
+        $light  = PointLight::from(Point::from(0, 10, 0), Color::from(1, 1, 1));
 
         $this->material->setShininess($shininess);
 

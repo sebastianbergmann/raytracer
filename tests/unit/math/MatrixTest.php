@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\Property;
 use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\Attributes\TestWith;
+use PHPUnit\Framework\Attributes\UseGenerators;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\PropertyBased\Generators;
 use PHPUnit\Framework\PropertyBased\ValueGenerator;
@@ -18,8 +19,8 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Matrix::class)]
 #[UsesClass(Point::class)]
-#[UsesClass(Tuple::class)]
 #[UsesClass(Vector::class)]
+#[UseGenerators(RaytracerGenerators::class)]
 #[Group('math')]
 #[Small]
 final class MatrixTest extends TestCase
@@ -331,39 +332,6 @@ final class MatrixTest extends TestCase
         $c = $a->multiply($i);
 
         $this->assertTrue($c->equalTo($a));
-    }
-
-    public function test_a_4x4_matrix_can_be_multiplied_by_a_tuple(): void
-    {
-        $a = Matrix::fromArray(
-            [
-                [1.0, 2.0, 3.0, 4.0],
-                [2.0, 4.0, 4.0, 2.0],
-                [8.0, 6.0, 4.0, 1.0],
-                [0.0, 0.0, 0.0, 1.0],
-            ],
-        );
-
-        $b = Tuple::point(1.0, 2.0, 3.0);
-
-        $this->assertTrue($a->multiplyBy($b)->equalTo(Tuple::point(18.0, 24.0, 33.0)));
-    }
-
-    public function test_other_matrices_cannot_be_multiplied_by_a_tuple(): void
-    {
-        $a = Matrix::fromArray(
-            [
-                [1.0, 2.0, 3.0],
-                [2.0, 4.0, 4.0],
-                [8.0, 6.0, 4.0],
-            ],
-        );
-
-        $b = Tuple::point(1.0, 2.0, 3.0);
-
-        $this->expectException(RuntimeException::class);
-
-        $a->multiplyBy($b);
     }
 
     public function test_a_4x4_matrix_can_transform_a_point(): void
@@ -687,15 +655,31 @@ final class MatrixTest extends TestCase
     }
 
     #[Property]
-    public function test_multiplying_a_tuple_by_a_product_is_multiplying_it_by_the_factors_one_after_the_other(
-        #[ForAllExternal(RaytracerGenerators::class, 'tuples')]
-        Tuple $t,
+    public function test_transforming_a_point_or_a_vector_by_a_product_is_transforming_it_by_the_factors_one_after_the_other(
+        Point $p,
+        Vector $v,
+        #[ForAllExternal(RaytracerGenerators::class, 'affineMatrices')]
+        Matrix $a,
+        #[ForAllExternal(RaytracerGenerators::class, 'affineMatrices')]
+        Matrix $b,
     ): void {
-        $a = $this->draw(RaytracerGenerators::matricesOfSize(4), 'a');
-        $b = $this->draw(RaytracerGenerators::matricesOfSize(4), 'b');
+        $this->assertEquals($a->multiply($b)->transformPoint($p), $a->transformPoint($b->transformPoint($p)));
+        $this->assertEquals($a->multiply($b)->transformVector($v), $a->transformVector($b->transformVector($v)));
+        $this->assertEquals($p, Matrix::identity(4)->transformPoint($p));
+        $this->assertEquals($v, Matrix::identity(4)->transformVector($v));
+    }
 
-        $this->assertEquals($a->multiply($b)->multiplyBy($t), $a->multiplyBy($b->multiplyBy($t)));
-        $this->assertEquals($t, Matrix::identity(4)->multiplyBy($t));
+    #[Property]
+    public function test_the_vector_between_two_transformed_points_is_the_transformed_vector_between_the_points(
+        Point $p,
+        Point $q,
+        #[ForAllExternal(RaytracerGenerators::class, 'affineMatrices')]
+        Matrix $a,
+    ): void {
+        $this->assertEquals(
+            $a->transformVector($p->vectorTo($q)),
+            $a->transformPoint($p)->vectorTo($a->transformPoint($q)),
+        );
     }
 
     /**

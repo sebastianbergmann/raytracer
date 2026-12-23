@@ -10,9 +10,9 @@ final class TestShape extends Shape
         return $this->savedRay;
     }
 
-    public function localNormalAt(Tuple $point): Tuple
+    public function localNormalAt(Point $point): Vector
     {
-        return Tuple::vector($point->x, $point->y, $point->z);
+        return Vector::from($point->x, $point->y, $point->z);
     }
 
     public function localIntersect(Ray $ray): IntersectionCollection

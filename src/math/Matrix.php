@@ -105,34 +105,6 @@ final readonly class Matrix
     /**
      * @throws RuntimeException
      */
-    public function multiplyBy(Tuple $tuple): Tuple
-    {
-        if ($this->size() !== 4) {
-            throw new RuntimeException(
-                'Multiplication of matrix and tuple is only implemented for 4x4 matrices',
-            );
-        }
-
-        $result = [];
-
-        for ($i = 0; $i <= 3; $i++) {
-            $result[$i] = $this->elements[$i][0] * $tuple->x +
-                          $this->elements[$i][1] * $tuple->y +
-                          $this->elements[$i][2] * $tuple->z +
-                          $this->elements[$i][3] * $tuple->w;
-        }
-
-        return Tuple::from(
-            $result[0],
-            $result[1],
-            $result[2],
-            $result[3],
-        );
-    }
-
-    /**
-     * @throws RuntimeException
-     */
     public function transformPoint(Point $point): Point
     {
         $this->ensureCanTransform();

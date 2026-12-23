@@ -8,7 +8,7 @@ final class TestPattern extends Pattern
         return new self;
     }
 
-    public function localPatternAt(Shape $object, Tuple $point): Color
+    public function localPatternAt(Shape $object, Point $point): Color
     {
         return Color::from($point->x, $point->y, $point->z);
     }

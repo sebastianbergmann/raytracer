@@ -5,9 +5,9 @@ use function sqrt;
 
 final class Sphere extends Shape
 {
-    public function origin(): Tuple
+    public function origin(): Point
     {
-        return Tuple::point(0, 0, 0);
+        return Point::from(0, 0, 0);
     }
 
     /**
@@ -23,7 +23,7 @@ final class Sphere extends Shape
      */
     public function localIntersect(Ray $ray): IntersectionCollection
     {
-        $sphereToRay = $ray->origin()->minus($this->origin());
+        $sphereToRay = $this->origin()->vectorTo($ray->origin());
 
         $a = $ray->direction()->dot($ray->direction());
         $b = 2 * $ray->direction()->dot($sphereToRay);
@@ -44,8 +44,8 @@ final class Sphere extends Shape
         );
     }
 
-    public function localNormalAt(Tuple $point): Tuple
+    public function localNormalAt(Point $point): Vector
     {
-        return Tuple::vector($point->x, $point->y, $point->z);
+        return $this->origin()->vectorTo($point);
     }
 }

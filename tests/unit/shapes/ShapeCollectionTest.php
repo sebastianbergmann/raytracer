@@ -16,9 +16,10 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Material::class)]
 #[UsesClass(Matrix::class)]
 #[UsesClass(Plane::class)]
+#[UsesClass(Point::class)]
 #[UsesClass(Shape::class)]
 #[UsesClass(Sphere::class)]
-#[UsesClass(Tuple::class)]
+#[UsesClass(Vector::class)]
 #[Group('shape')]
 #[Small]
 final class ShapeCollectionTest extends TestCase

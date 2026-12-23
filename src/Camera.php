@@ -124,9 +124,9 @@ final class Camera
         $worldY = $this->cameraHalfHeight - $yOffset;
 
         $inverse   = $this->transform->inverse();
-        $pixel     = $inverse->multiplyBy(Tuple::point($worldX, $worldY, -1));
-        $origin    = $inverse->multiplyBy(Tuple::point(0, 0, 0));
-        $direction = $pixel->minus($origin)->normalize();
+        $pixel     = $inverse->transformPoint(Point::from($worldX, $worldY, -1));
+        $origin    = $inverse->transformPoint(Point::from(0, 0, 0));
+        $direction = $origin->vectorTo($pixel)->normalize();
 
         return Ray::from($origin, $direction);
     }

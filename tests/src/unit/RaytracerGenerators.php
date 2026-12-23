@@ -52,12 +52,13 @@ final class RaytracerGenerators
     }
 
     /**
-     * @return ValueGenerator<Tuple>
+     * @return ValueGenerator<Point>
      */
+    #[GeneratorFor(Point::class)]
     public static function points(): ValueGenerator
     {
         return Generators::combine(
-            Tuple::point(...),
+            Point::from(...),
             self::coordinates(),
             self::coordinates(),
             self::coordinates(),
@@ -65,12 +66,13 @@ final class RaytracerGenerators
     }
 
     /**
-     * @return ValueGenerator<Tuple>
+     * @return ValueGenerator<Vector>
      */
+    #[GeneratorFor(Vector::class)]
     public static function vectors(): ValueGenerator
     {
         return Generators::combine(
-            Tuple::vector(...),
+            Vector::from(...),
             self::coordinates(),
             self::coordinates(),
             self::coordinates(),
@@ -78,38 +80,22 @@ final class RaytracerGenerators
     }
 
     /**
-     * @return ValueGenerator<Tuple>
+     * @return ValueGenerator<Vector>
      */
     public static function nonZeroVectors(): ValueGenerator
     {
         return self::vectors()->filter(
-            static fn (Tuple $vector): bool => $vector->magnitude() > 0.0,
+            static fn (Vector $vector): bool => $vector->magnitude() > 0.0,
         );
     }
 
     /**
-     * @return ValueGenerator<Tuple>
+     * @return ValueGenerator<Vector>
      */
     public static function unitVectors(): ValueGenerator
     {
         return self::nonZeroVectors()->map(
-            static fn (Tuple $vector): Tuple => $vector->normalize(),
-        );
-    }
-
-    /**
-     * Tuples that are neither necessarily points nor necessarily vectors.
-     *
-     * @return ValueGenerator<Tuple>
-     */
-    public static function tuples(): ValueGenerator
-    {
-        return Generators::combine(
-            Tuple::from(...),
-            self::coordinates(),
-            self::coordinates(),
-            self::coordinates(),
-            self::coordinates(),
+            static fn (Vector $vector): Vector => $vector->normalize(),
         );
     }
 
@@ -204,6 +190,27 @@ final class RaytracerGenerators
     public static function matricesOfSize(int $size): ValueGenerator
     {
         return self::rowsOfSize($size)->map(Matrix::fromArray(...));
+    }
+
+    /**
+     * 4x4 matrices with (0, 0, 0, 1) as their last row. The other elements
+     * are whole numbers, so that products of these matrices are exact.
+     *
+     * @return ValueGenerator<Matrix>
+     */
+    public static function affineMatrices(): ValueGenerator
+    {
+        return self::rowsOfSize(4)->map(
+            /**
+             * @param list<list<float>> $rows
+             */
+            static function (array $rows): Matrix
+            {
+                $rows[3] = [0.0, 0.0, 0.0, 1.0];
+
+                return Matrix::fromArray($rows);
+            },
+        );
     }
 
     /**
@@ -381,12 +388,12 @@ final class RaytracerGenerators
     /**
      * Points with coordinates that are multiples of 1/8 from -8 to 8.
      *
-     * @return ValueGenerator<Tuple>
+     * @return ValueGenerator<Point>
      */
     public static function nearPoints(): ValueGenerator
     {
         return Generators::combine(
-            Tuple::point(...),
+            Point::from(...),
             self::nearCoordinates(),
             self::nearCoordinates(),
             self::nearCoordinates(),
@@ -396,17 +403,17 @@ final class RaytracerGenerators
     /**
      * Vectors with coordinates that are multiples of 1/8 from -8 to 8.
      *
-     * @return ValueGenerator<Tuple>
+     * @return ValueGenerator<Vector>
      */
     public static function nearNonZeroVectors(): ValueGenerator
     {
         return Generators::combine(
-            Tuple::vector(...),
+            Vector::from(...),
             self::nearCoordinates(),
             self::nearCoordinates(),
             self::nearCoordinates(),
         )->filter(
-            static fn (Tuple $vector): bool => $vector->magnitude() > 0.0,
+            static fn (Vector $vector): bool => $vector->magnitude() > 0.0,
         );
     }
 
@@ -414,7 +421,7 @@ final class RaytracerGenerators
      * Points with coordinates that are multiples of 1/8 from -0.5 to 0.5.
      * The distance of such a point from the origin is less than 0.87.
      *
-     * @return ValueGenerator<Tuple>
+     * @return ValueGenerator<Point>
      */
     public static function pointsInsideTheUnitSphere(): ValueGenerator
     {
@@ -423,7 +430,7 @@ final class RaytracerGenerators
         );
 
         return Generators::combine(
-            Tuple::point(...),
+            Point::from(...),
             $coordinates,
             $coordinates,
             $coordinates,
@@ -440,7 +447,7 @@ final class RaytracerGenerators
     public static function raysThroughTheUnitSphere(): ValueGenerator
     {
         return Generators::combine(
-            static fn (Tuple $inside, Tuple $direction, float $t): Ray => Ray::from(
+            static fn (Point $inside, Vector $direction, float $t): Ray => Ray::from(
                 $inside->minus($direction->multiplyBy($t)),
                 $direction,
             ),

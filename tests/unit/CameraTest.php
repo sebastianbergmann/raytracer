@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Material::class)]
 #[UsesClass(Matrix::class)]
 #[UsesClass(Plane::class)]
+#[UsesClass(Point::class)]
 #[UsesClass(PointLight::class)]
 #[UsesClass(PreparedComputation::class)]
 #[UsesClass(Ray::class)]
@@ -35,7 +36,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ShapeCollectionIterator::class)]
 #[UsesClass(Sphere::class)]
 #[UsesClass(Transformations::class)]
-#[UsesClass(Tuple::class)]
+#[UsesClass(Vector::class)]
 #[UsesClass(World::class)]
 #[Small]
 final class CameraTest extends TestCase
@@ -76,16 +77,16 @@ final class CameraTest extends TestCase
     {
         $ray = Camera::from(201, 101, M_PI_2)->rayForPixel(100, 50);
 
-        $this->assertTrue($ray->origin()->equalTo(Tuple::point(0, 0, 0)));
-        $this->assertTrue($ray->direction()->equalTo(Tuple::vector(0, 0, -1)));
+        $this->assertTrue($ray->origin()->equalTo(Point::from(0, 0, 0)));
+        $this->assertTrue($ray->direction()->equalTo(Vector::from(0, 0, -1)));
     }
 
     public function test_constructing_a_ray_through_a_corner_of_the_canvas(): void
     {
         $ray = Camera::from(201, 101, M_PI_2)->rayForPixel(0, 0);
 
-        $this->assertTrue($ray->origin()->equalTo(Tuple::point(0, 0, 0)));
-        $this->assertTrue($ray->direction()->equalTo(Tuple::vector(0.66519, 0.33259, -0.66851), 0.00001));
+        $this->assertTrue($ray->origin()->equalTo(Point::from(0, 0, 0)));
+        $this->assertTrue($ray->direction()->equalTo(Vector::from(0.66519, 0.33259, -0.66851), 0.00001));
     }
 
     public function test_constructing_a_ray_when_the_camera_is_transformed(): void
@@ -95,16 +96,16 @@ final class CameraTest extends TestCase
 
         $ray = $camera->rayForPixel(100, 50);
 
-        $this->assertTrue($ray->origin()->equalTo(Tuple::point(0, 2, -5)));
-        $this->assertTrue($ray->direction()->equalTo(Tuple::vector(sqrt(2) / 2, 0, -(sqrt(2) / 2))));
+        $this->assertTrue($ray->origin()->equalTo(Point::from(0, 2, -5)));
+        $this->assertTrue($ray->direction()->equalTo(Vector::from(sqrt(2) / 2, 0, -(sqrt(2) / 2))));
     }
 
     public function test_rendering_a_world_with_a_camera(): void
     {
         $world  = World::default();
-        $from   = Tuple::point(0, 0, -5);
-        $to     = Tuple::point(0, 0, 0);
-        $up     = Tuple::vector(0, 1, 0);
+        $from   = Point::from(0, 0, -5);
+        $to     = Point::from(0, 0, 0);
+        $up     = Vector::from(0, 1, 0);
         $camera = Camera::from(11, 11, M_PI_2);
 
         $camera->setTransform(Transformations::view($from, $to, $up));
@@ -147,7 +148,7 @@ final class CameraTest extends TestCase
 
         $ray = $camera->rayForPixel($px, $py);
 
-        $this->assertEquals(Tuple::point(0, 0, 0), $ray->origin());
+        $this->assertEquals(Point::from(0, 0, 0), $ray->origin());
         $this->assertEqualsWithDelta(1.0, $ray->direction()->magnitude(), 0.000000000001);
 
         // The ray passes through the plane at z = -1 within the rectangle
@@ -160,13 +161,13 @@ final class CameraTest extends TestCase
         $this->assertLessThan($camera->cameraHalfHeight(), abs($onPlane->y));
 
         $this->assertEqualsWithDelta(
-            Tuple::vector(-$ray->direction()->x, $ray->direction()->y, $ray->direction()->z),
+            Vector::from(-$ray->direction()->x, $ray->direction()->y, $ray->direction()->z),
             $camera->rayForPixel($horizontalSize - 1 - $px, $py)->direction(),
             0.000000000001,
         );
 
         $this->assertEqualsWithDelta(
-            Tuple::vector($ray->direction()->x, -$ray->direction()->y, $ray->direction()->z),
+            Vector::from($ray->direction()->x, -$ray->direction()->y, $ray->direction()->z),
             $camera->rayForPixel($px, $verticalSize - 1 - $py)->direction(),
             0.000000000001,
         );
@@ -227,15 +228,15 @@ final class CameraTest extends TestCase
         $world = new World;
 
         $world->add(Sphere::default());
-        $world->setLight(PointLight::from(Tuple::point(0, $heightOfLight, -$distanceOfLight), Color::from(1, 1, 1)));
+        $world->setLight(PointLight::from(Point::from(0, $heightOfLight, -$distanceOfLight), Color::from(1, 1, 1)));
 
         $camera = Camera::from($horizontalSize, $verticalSize, deg2rad($fieldOfView));
 
         $camera->setTransform(
             Transformations::view(
-                Tuple::point(0, $heightOfCamera, -$distanceOfCamera),
-                Tuple::point(0, 0, 0),
-                Tuple::vector(0, 1, 0),
+                Point::from(0, $heightOfCamera, -$distanceOfCamera),
+                Point::from(0, 0, 0),
+                Vector::from(0, 1, 0),
             ),
         );
 
@@ -270,15 +271,15 @@ final class CameraTest extends TestCase
         $world = new World;
 
         $world->add(Plane::default());
-        $world->setLight(PointLight::from(Tuple::point(0, 10, 0), Color::from(1, 1, 1)));
+        $world->setLight(PointLight::from(Point::from(0, 10, 0), Color::from(1, 1, 1)));
 
         $camera = Camera::from($horizontalSize, $verticalSize, deg2rad($fieldOfView));
 
         $camera->setTransform(
             Transformations::view(
-                Tuple::point(0, 5, 0),
-                Tuple::point(0, 0, 0),
-                Tuple::vector(0, 0, 1),
+                Point::from(0, 5, 0),
+                Point::from(0, 0, 0),
+                Vector::from(0, 0, 1),
             ),
         );
 

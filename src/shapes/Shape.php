@@ -58,16 +58,16 @@ abstract class Shape
     /**
      * @throws RuntimeException
      */
-    public function normalAt(Tuple $worldPoint): Tuple
+    public function normalAt(Point $worldPoint): Vector
     {
-        $localPoint  = $this->transform->inverse()->multiplyBy($worldPoint);
+        $localPoint  = $this->transform->inverse()->transformPoint($worldPoint);
         $localNormal = $this->localNormalAt($localPoint);
-        $worldNormal = $this->transform->inverse()->transpose()->multiplyBy($localNormal);
+        $worldNormal = $this->transform->inverse()->transpose()->transformVector($localNormal);
 
-        return Tuple::vector($worldNormal->x, $worldNormal->y, $worldNormal->z)->normalize();
+        return $worldNormal->normalize();
     }
 
     abstract public function localIntersect(Ray $ray): IntersectionCollection;
 
-    abstract public function localNormalAt(Tuple $point): Tuple;
+    abstract public function localNormalAt(Point $point): Vector;
 }

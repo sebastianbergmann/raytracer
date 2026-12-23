@@ -15,9 +15,10 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Color::class)]
 #[UsesClass(Material::class)]
 #[UsesClass(Matrix::class)]
+#[UsesClass(Point::class)]
 #[UsesClass(Shape::class)]
 #[UsesClass(Sphere::class)]
-#[UsesClass(Tuple::class)]
+#[UsesClass(Vector::class)]
 #[UseGenerators(RaytracerGenerators::class)]
 #[Group('material')]
 #[Small]
@@ -36,27 +37,27 @@ final class CheckersPatternTest extends TestCase
     {
         $pattern = Pattern::checkers($this->white, $this->black);
 
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0, 0, 0))->equalTo($this->white));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0.99, 0, 0))->equalTo($this->white));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(1.01, 0, 0))->equalTo($this->black));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0, 0, 0))->equalTo($this->white));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0.99, 0, 0))->equalTo($this->white));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(1.01, 0, 0))->equalTo($this->black));
     }
 
     public function test_checkers_should_repeat_in_y(): void
     {
         $pattern = Pattern::checkers($this->white, $this->black);
 
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0, 0, 0))->equalTo($this->white));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0, 0.99, 0))->equalTo($this->white));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0, 1.01, 0))->equalTo($this->black));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0, 0, 0))->equalTo($this->white));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0, 0.99, 0))->equalTo($this->white));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0, 1.01, 0))->equalTo($this->black));
     }
 
     public function test_checkers_should_repeat_in_z(): void
     {
         $pattern = Pattern::checkers($this->white, $this->black);
 
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0, 0, 0))->equalTo($this->white));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0, 0, 0.99))->equalTo($this->white));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0, 0, 1.01))->equalTo($this->black));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0, 0, 0))->equalTo($this->white));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0, 0, 0.99))->equalTo($this->white));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0, 0, 1.01))->equalTo($this->black));
     }
 
     /**
@@ -84,18 +85,18 @@ final class CheckersPatternTest extends TestCase
         $y       = $cellY + $eighthsY / 8;
         $z       = $cellZ + $eighthsZ / 8;
 
-        $color = $pattern->localPatternAt($shape, Tuple::point($x, $y, $z));
+        $color = $pattern->localPatternAt($shape, Point::from($x, $y, $z));
 
-        $this->assertSame($a, $pattern->localPatternAt($shape, Tuple::point($eighthsX / 8, $eighthsY / 8, $eighthsZ / 8)));
-        $this->assertSame($color, $pattern->localPatternAt($shape, Tuple::point((float) $cellX, (float) $cellY, (float) $cellZ)));
+        $this->assertSame($a, $pattern->localPatternAt($shape, Point::from($eighthsX / 8, $eighthsY / 8, $eighthsZ / 8)));
+        $this->assertSame($color, $pattern->localPatternAt($shape, Point::from((float) $cellX, (float) $cellY, (float) $cellZ)));
 
-        $this->assertNotSame($color, $pattern->localPatternAt($shape, Tuple::point($x + 1, $y, $z)));
-        $this->assertNotSame($color, $pattern->localPatternAt($shape, Tuple::point($x, $y + 1, $z)));
-        $this->assertNotSame($color, $pattern->localPatternAt($shape, Tuple::point($x, $y, $z + 1)));
+        $this->assertNotSame($color, $pattern->localPatternAt($shape, Point::from($x + 1, $y, $z)));
+        $this->assertNotSame($color, $pattern->localPatternAt($shape, Point::from($x, $y + 1, $z)));
+        $this->assertNotSame($color, $pattern->localPatternAt($shape, Point::from($x, $y, $z + 1)));
 
-        $this->assertSame($color, $pattern->localPatternAt($shape, Tuple::point($x + 1, $y + 1, $z)));
-        $this->assertSame($color, $pattern->localPatternAt($shape, Tuple::point($x, $y + 1, $z + 1)));
-        $this->assertSame($color, $pattern->localPatternAt($shape, Tuple::point($x + 1, $y, $z + 1)));
+        $this->assertSame($color, $pattern->localPatternAt($shape, Point::from($x + 1, $y + 1, $z)));
+        $this->assertSame($color, $pattern->localPatternAt($shape, Point::from($x, $y + 1, $z + 1)));
+        $this->assertSame($color, $pattern->localPatternAt($shape, Point::from($x + 1, $y, $z + 1)));
     }
 
     #[Property]
@@ -106,7 +107,7 @@ final class CheckersPatternTest extends TestCase
         $pattern = Pattern::checkers($this->white, $this->black);
 
         $this->assertContains(
-            $pattern->localPatternAt(Sphere::default(), Tuple::point($x, $y, $z)),
+            $pattern->localPatternAt(Sphere::default(), Point::from($x, $y, $z)),
             [$this->white, $this->black],
         );
     }

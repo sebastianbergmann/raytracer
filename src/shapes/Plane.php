@@ -22,8 +22,8 @@ final class Plane extends Shape
         );
     }
 
-    public function localNormalAt(Tuple $point): Tuple
+    public function localNormalAt(Point $point): Vector
     {
-        return Tuple::vector(0, 1, 0);
+        return Vector::from(0, 1, 0);
     }
 }

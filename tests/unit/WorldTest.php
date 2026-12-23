@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(IntersectionCollectionIterator::class)]
 #[UsesClass(Material::class)]
 #[UsesClass(Matrix::class)]
+#[UsesClass(Point::class)]
 #[UsesClass(PointLight::class)]
 #[UsesClass(PreparedComputation::class)]
 #[UsesClass(Ray::class)]
@@ -31,7 +32,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ShapeCollectionIterator::class)]
 #[UsesClass(Sphere::class)]
 #[UsesClass(Transformations::class)]
-#[UsesClass(Tuple::class)]
+#[UsesClass(Vector::class)]
 #[Small]
 final class WorldTest extends TestCase
 {
@@ -46,12 +47,12 @@ final class WorldTest extends TestCase
     /**
      * Points with a distance from the origin of more than 1.1.
      *
-     * @return ValueGenerator<Tuple>
+     * @return ValueGenerator<Point>
      */
     public static function pointsOutsideTheUnitSphere(): ValueGenerator
     {
         return RaytracerGenerators::nearPoints()->filter(
-            static fn (Tuple $point): bool => $point->minus(Tuple::point(0, 0, 0))->magnitude() > 1.1,
+            static fn (Point $point): bool => $point->vectorTo(Point::from(0, 0, 0))->magnitude() > 1.1,
         );
     }
 
@@ -85,14 +86,14 @@ final class WorldTest extends TestCase
         $this->assertSame(0.9, $w->shapes()->at(1)->material()->specular());
         $this->assertSame(200.0, $w->shapes()->at(1)->material()->shininess());
 
-        $this->assertTrue($w->light()->position()->equalTo(Tuple::point(-10, 10, -10)));
+        $this->assertTrue($w->light()->position()->equalTo(Point::from(-10, 10, -10)));
         $this->assertTrue($w->light()->intensity()->equalTo(Color::from(1, 1, 1)));
     }
 
     public function test_intersect_a_world_with_a_ray(): void
     {
         $w = World::default();
-        $r = Ray::from(Tuple::point(0, 0, -5), Tuple::vector(0, 0, 1));
+        $r = Ray::from(Point::from(0, 0, -5), Vector::from(0, 0, 1));
 
         $xs = $w->intersect($r);
 
@@ -107,7 +108,7 @@ final class WorldTest extends TestCase
     public function test_shading_an_intersection(): void
     {
         $w = World::default();
-        $r = Ray::from(Tuple::point(0, 0, -5), Tuple::vector(0, 0, 1));
+        $r = Ray::from(Point::from(0, 0, -5), Vector::from(0, 0, 1));
         $s = $w->shapes()->at(0);
 
         $c = $w->shadeHit(Intersection::from(4.0, $s)->prepare($r));
@@ -120,12 +121,12 @@ final class WorldTest extends TestCase
         $w = World::default();
         $w->setLight(
             PointLight::from(
-                Tuple::point(0, 0.25, 0),
+                Point::from(0, 0.25, 0),
                 Color::from(1, 1, 1),
             ),
         );
 
-        $r = Ray::from(Tuple::point(0, 0, 0), Tuple::vector(0, 0, 1));
+        $r = Ray::from(Point::from(0, 0, 0), Vector::from(0, 0, 1));
         $s = $w->shapes()->at(1);
 
         $c = $w->shadeHit(Intersection::from(0.5, $s)->prepare($r));
@@ -136,7 +137,7 @@ final class WorldTest extends TestCase
     public function test_the_color_when_a_ray_misses(): void
     {
         $w = World::default();
-        $r = Ray::from(Tuple::point(0, 0, -5), Tuple::vector(0, 1, 0));
+        $r = Ray::from(Point::from(0, 0, -5), Vector::from(0, 1, 0));
 
         $c = $w->colorAt($r);
 
@@ -146,7 +147,7 @@ final class WorldTest extends TestCase
     public function test_the_color_when_a_ray_hits(): void
     {
         $w = World::default();
-        $r = Ray::from(Tuple::point(0, 0, -5), Tuple::vector(0, 0, 1));
+        $r = Ray::from(Point::from(0, 0, -5), Vector::from(0, 0, 1));
 
         $c = $w->colorAt($r);
 
@@ -156,7 +157,7 @@ final class WorldTest extends TestCase
     public function test_the_color_with_an_intersection_behind_the_ray(): void
     {
         $w = World::default();
-        $r = Ray::from(Tuple::point(0, 0, 0.75), Tuple::vector(0, 0, -1));
+        $r = Ray::from(Point::from(0, 0, 0.75), Vector::from(0, 0, -1));
 
         $outer = $w->shapes()->at(0);
         $outer->material()->setAmbient(1);
@@ -172,7 +173,7 @@ final class WorldTest extends TestCase
     public function test_there_is_no_shadow_when_nothing_is_collinear_with_the_point_and_light(): void
     {
         $w = World::default();
-        $p = Tuple::point(0, 10, 0);
+        $p = Point::from(0, 10, 0);
 
         $this->assertFalse($w->isShadowed($p));
     }
@@ -180,7 +181,7 @@ final class WorldTest extends TestCase
     public function test_the_shadow_when_an_object_is_between_the_point_and_the_light(): void
     {
         $w = World::default();
-        $p = Tuple::point(10, -10, 10);
+        $p = Point::from(10, -10, 10);
 
         $this->assertTrue($w->isShadowed($p));
     }
@@ -188,7 +189,7 @@ final class WorldTest extends TestCase
     public function test_there_is_no_shadow_when_an_object_is_behind_the_light(): void
     {
         $w = World::default();
-        $p = Tuple::point(-20, 20, -20);
+        $p = Point::from(-20, 20, -20);
 
         $this->assertFalse($w->isShadowed($p));
     }
@@ -196,7 +197,7 @@ final class WorldTest extends TestCase
     public function test_there_is_no_shadow_when_an_object_is_behind_the_point(): void
     {
         $w = World::default();
-        $p = Tuple::point(-2, -2, -2);
+        $p = Point::from(-2, -2, -2);
 
         $this->assertFalse($w->isShadowed($p));
     }
@@ -205,7 +206,7 @@ final class WorldTest extends TestCase
     public function test_shadeHit_is_given_an_intersection_in_shadow(): void
     {
         $w = new World;
-        $w->setLight(PointLight::from(Tuple::point(0, 0, -10), Color::from(1, 1, 1)));
+        $w->setLight(PointLight::from(Point::from(0, 0, -10), Color::from(1, 1, 1)));
 
         $s1 = Sphere::default();
         $w->add($s1);
@@ -214,7 +215,7 @@ final class WorldTest extends TestCase
         $s2->setTransform(Transformations::translation(0, 0, 10));
         $w->add($s2);
 
-        $ray   = Ray::from(Tuple::point(0, 0, 5), Tuple::vector(0, 0, 1));
+        $ray   = Ray::from(Point::from(0, 0, 5), Vector::from(0, 0, 1));
         $comps = Intersection::from(4, $s2)->prepare($ray);
 
         $c = $w->shadeHit($comps);
@@ -324,7 +325,7 @@ final class WorldTest extends TestCase
     #[RequireClassification('not in shadow', 25.0)]
     public function test_a_point_is_in_shadow_exactly_when_a_shape_is_between_the_point_and_the_light(
         #[ForAll('pointsOutsideTheUnitSphere')]
-        Tuple $point,
+        Point $point,
     ): void {
         // A light at any position is rarely behind the sphere. Half of the
         // lights are therefore placed so that a point inside the sphere is
@@ -333,9 +334,9 @@ final class WorldTest extends TestCase
             Generators::oneOf(
                 self::pointsOutsideTheUnitSphere(),
                 RaytracerGenerators::pointsInsideTheUnitSphere()->map(
-                    static fn (Tuple $inside): Tuple => $point->plus($inside->minus($point)->multiplyBy(2)),
+                    static fn (Point $inside): Point => $point->plus($point->vectorTo($inside)->multiplyBy(2)),
                 )->filter(
-                    static fn (Tuple $light): bool => $light->minus(Tuple::point(0, 0, 0))->magnitude() > 1.1,
+                    static fn (Point $light): bool => $light->vectorTo(Point::from(0, 0, 0))->magnitude() > 1.1,
                 ),
             ),
             'position of the light',
@@ -347,12 +348,12 @@ final class WorldTest extends TestCase
         $world->add($sphere);
         $world->setLight(PointLight::from($light, Color::from(1, 1, 1)));
 
-        $fromPointToLight = $light->minus($point);
+        $fromPointToLight = $point->vectorTo($light);
 
         // A point cannot be at the position of the light, and a line from
         // the point to the light that only touches the sphere is neither
         // clearly in shadow nor clearly not in shadow
-        $product = $point->minus($sphere->origin())->cross($fromPointToLight);
+        $product = $sphere->origin()->vectorTo($point)->cross($fromPointToLight);
 
         $this->assume($fromPointToLight->magnitude() > 0.0);
         $this->assume($product->dot($product) !== $fromPointToLight->dot($fromPointToLight));
@@ -382,9 +383,9 @@ final class WorldTest extends TestCase
         $world = new World;
 
         $world->add(Sphere::default());
-        $world->setLight(PointLight::from(Tuple::point(0, 0, -1), Color::from(1, 1, 1)));
+        $world->setLight(PointLight::from(Point::from(0, 0, -1), Color::from(1, 1, 1)));
 
-        $this->assertFalse($world->isShadowed(Tuple::point(0, 0, -$distance)));
-        $this->assertTrue($world->isShadowed(Tuple::point(0, 0, $distance)));
+        $this->assertFalse($world->isShadowed(Point::from(0, 0, -$distance)));
+        $this->assertTrue($world->isShadowed(Point::from(0, 0, $distance)));
     }
 }

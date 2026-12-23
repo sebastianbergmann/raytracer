@@ -2,13 +2,17 @@
 namespace SebastianBergmann\Raytracer;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\ForAllExternal;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Property;
 use PHPUnit\Framework\Attributes\Small;
+use PHPUnit\Framework\Attributes\UseGenerators;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Point::class)]
 #[UsesClass(Vector::class)]
+#[UseGenerators(RaytracerGenerators::class)]
 #[Group('math')]
 #[Small]
 final class PointTest extends TestCase
@@ -57,5 +61,73 @@ final class PointTest extends TestCase
         $this->assertFalse($p->equalTo(Point::from(1.0, 0.0, 0.0)));
         $this->assertFalse($p->equalTo(Point::from(0.0, 1.0, 0.0)));
         $this->assertFalse($p->equalTo(Point::from(0.0, 0.0, 1.0)));
+    }
+
+    #[Property]
+    public function test_the_vector_from_a_point_to_another_point_leads_to_this_point(Point $p, Point $q): void
+    {
+        $this->assertEquals($q, $p->plus($p->vectorTo($q)));
+        $this->assertEquals($p->vectorTo($q), $q->vectorTo($p)->negate());
+        $this->assertEquals(Vector::from(0, 0, 0), $p->vectorTo($p));
+    }
+
+    #[Property]
+    public function test_adding_vectors_one_after_the_other_is_adding_their_sum(Point $p, Vector $u, Vector $v): void
+    {
+        $this->assertEquals($p->plus($u->plus($v)), $p->plus($u)->plus($v));
+        $this->assertEquals($p, $p->plus(Vector::from(0, 0, 0)));
+    }
+
+    #[Property]
+    public function test_subtraction_undoes_addition(Point $p, Vector $v): void
+    {
+        $this->assertEquals($p, $p->plus($v)->minus($v));
+        $this->assertEquals($p->minus($v), $p->plus($v->negate()));
+    }
+
+    /**
+     * @param int<0, 2> $coordinate
+     */
+    #[Property]
+    public function test_points_are_equal_exactly_when_none_of_their_coordinates_differ(
+        Point $p,
+        int $coordinate,
+        #[ForAllExternal(RaytracerGenerators::class, 'nonZeroCoordinates')]
+        float $difference,
+    ): void {
+        $coordinates = [$p->x, $p->y, $p->z];
+
+        $same = Point::from(...$coordinates);
+
+        $coordinates[$coordinate] += $difference;
+
+        $other = Point::from(...$coordinates);
+
+        $this->assertTrue($p->equalTo($same));
+        $this->assertTrue($same->equalTo($p));
+        $this->assertFalse($p->equalTo($other));
+        $this->assertFalse($other->equalTo($p));
+    }
+
+    /**
+     * @param positive-float $delta
+     */
+    #[Property]
+    public function test_points_are_equal_when_their_coordinates_differ_by_no_more_than_the_delta(
+        Point $p,
+        #[ForAllExternal(RaytracerGenerators::class, 'positiveCoordinates')]
+        float $delta,
+        bool $negative,
+    ): void {
+        $difference = $negative ? -$delta : $delta;
+
+        foreach ([[1, 0, 0], [0, 1, 0], [0, 0, 1]] as [$x, $y, $z]) {
+            $other = $p->plus(Vector::from($x * $difference, $y * $difference, $z * $difference));
+
+            $this->assertTrue($p->equalTo($other, $delta));
+            $this->assertTrue($other->equalTo($p, $delta));
+            $this->assertFalse($p->equalTo($other, $delta / 2));
+            $this->assertFalse($other->equalTo($p, $delta / 2));
+        }
     }
 }

@@ -3,21 +3,21 @@ namespace SebastianBergmann\Raytracer;
 
 final readonly class PointLight
 {
-    private Tuple $position;
+    private Point $position;
     private Color $intensity;
 
-    public static function from(Tuple $position, Color $intensity): self
+    public static function from(Point $position, Color $intensity): self
     {
         return new self($position, $intensity);
     }
 
-    private function __construct(Tuple $position, Color $intensity)
+    private function __construct(Point $position, Color $intensity)
     {
         $this->position  = $position;
         $this->intensity = $intensity;
     }
 
-    public function position(): Tuple
+    public function position(): Point
     {
         return $this->position;
     }

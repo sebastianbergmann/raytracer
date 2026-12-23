@@ -17,11 +17,11 @@ final class PuttingItTogether
         $black      = Color::from(0, 0, 0);
         $white      = Color::from(1, 1, 1);
         $canvas     = Canvas::from($canvasSize, $canvasSize, $black);
-        $twelve     = Tuple::point(0, 0, 1);
+        $twelve     = Point::from(0, 0, 1);
 
         foreach (range(1, 12) as $hour) {
             $rotation = Transformations::rotationAroundY($hour * (M_PI / 6));
-            $point    = $rotation->multiplyBy($twelve);
+            $point    = $rotation->transformPoint($twelve);
 
             $x = (int) round($point->x * $radius + $canvasSize / 2);
             $y = (int) round($point->z * $radius + $canvasSize / 2);
@@ -43,7 +43,7 @@ final class PuttingItTogether
         $canvas     = Canvas::from($canvasSize, $canvasSize, $black);
 
         $s         = Sphere::default();
-        $rayOrigin = Tuple::point(0, 0, -5);
+        $rayOrigin = Point::from(0, 0, -5);
 
         $wallZ     = 10;
         $wallSize  = 7.0;
@@ -54,8 +54,8 @@ final class PuttingItTogether
             foreach (range(1, $canvasSize) as $y) {
                 $worldX   = -$halfSize + $pixelSize * $x;
                 $worldY   = $halfSize - $pixelSize * $y;
-                $position = Tuple::point($worldX, $worldY, $wallZ);
-                $ray      = Ray::from($rayOrigin, $position->minus($rayOrigin));
+                $position = Point::from($worldX, $worldY, $wallZ);
+                $ray      = Ray::from($rayOrigin, $rayOrigin->vectorTo($position));
 
                 if ($s->intersect($ray)->hasHit()) {
                     $canvas->writePixel($x, $y, $red);
@@ -79,11 +79,11 @@ final class PuttingItTogether
         $s->setMaterial($material);
 
         $light = PointLight::from(
-            Tuple::point(-10, 10, -10),
+            Point::from(-10, 10, -10),
             Color::from(1, 1, 1),
         );
 
-        $rayOrigin = Tuple::point(0, 0, -5);
+        $rayOrigin = Point::from(0, 0, -5);
 
         $wallZ     = 10;
         $wallSize  = 7.0;
@@ -94,8 +94,8 @@ final class PuttingItTogether
             foreach (range(1, $canvasSize) as $y) {
                 $worldX   = -$halfSize + $pixelSize * $x;
                 $worldY   = $halfSize - $pixelSize * $y;
-                $position = Tuple::point($worldX, $worldY, $wallZ);
-                $ray      = Ray::from($rayOrigin, $position->minus($rayOrigin)->normalize());
+                $position = Point::from($worldX, $worldY, $wallZ);
+                $ray      = Ray::from($rayOrigin, $rayOrigin->vectorTo($position)->normalize());
 
                 if ($s->intersect($ray)->hasHit()) {
                     $hit    = $s->intersect($ray)->hit();
@@ -176,14 +176,14 @@ final class PuttingItTogether
         $world->add($middle);
         $world->add($right);
         $world->add($left);
-        $world->setLight(PointLight::from(Tuple::point(-10, 10, -10), Color::from(1, 1, 1)));
+        $world->setLight(PointLight::from(Point::from(-10, 10, -10), Color::from(1, 1, 1)));
 
         $camera = Camera::from(100, 50, M_PI / 3);
         $camera->setTransform(
             Transformations::view(
-                Tuple::point(0, 1.5, -5),
-                Tuple::point(0, 1, 0),
-                Tuple::vector(0, 1, 0),
+                Point::from(0, 1.5, -5),
+                Point::from(0, 1, 0),
+                Vector::from(0, 1, 0),
             ),
         );
 
@@ -202,14 +202,14 @@ final class PuttingItTogether
 
         $world = new World;
         $world->add($boing);
-        $world->setLight(PointLight::from(Tuple::point(-10, 10, -10), Color::from(1, 1, 1)));
+        $world->setLight(PointLight::from(Point::from(-10, 10, -10), Color::from(1, 1, 1)));
 
         $camera = Camera::from(100, 50, M_PI / 3);
         $camera->setTransform(
             Transformations::view(
-                Tuple::point(0, 1.5, -5),
-                Tuple::point(0, 1, 0),
-                Tuple::vector(0, 1, 0),
+                Point::from(0, 1.5, -5),
+                Point::from(0, 1, 0),
+                Vector::from(0, 1, 0),
             ),
         );
 

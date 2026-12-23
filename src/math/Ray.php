@@ -3,13 +3,13 @@ namespace SebastianBergmann\Raytracer;
 
 final readonly class Ray
 {
-    private Tuple $origin;
-    private Tuple $direction;
+    private Point $origin;
+    private Vector $direction;
 
     /**
      * @throws InvalidArgumentException
      */
-    public static function from(Tuple $origin, Tuple $direction): self
+    public static function from(Point $origin, Vector $direction): self
     {
         if ($direction->magnitude() === 0.0) {
             throw new InvalidArgumentException(
@@ -20,26 +20,23 @@ final readonly class Ray
         return new self($origin, $direction);
     }
 
-    private function __construct(Tuple $origin, Tuple $direction)
+    private function __construct(Point $origin, Vector $direction)
     {
         $this->origin    = $origin;
         $this->direction = $direction;
     }
 
-    public function origin(): Tuple
+    public function origin(): Point
     {
         return $this->origin;
     }
 
-    public function direction(): Tuple
+    public function direction(): Vector
     {
         return $this->direction;
     }
 
-    /**
-     * @throws RuntimeException
-     */
-    public function position(float $t): Tuple
+    public function position(float $t): Point
     {
         return $this->origin->plus($this->direction->multiplyBy($t));
     }
@@ -51,8 +48,8 @@ final readonly class Ray
     public function transform(Matrix $m): self
     {
         return self::from(
-            $m->multiplyBy($this->origin),
-            $m->multiplyBy($this->direction),
+            $m->transformPoint($this->origin),
+            $m->transformVector($this->direction),
         );
     }
 }

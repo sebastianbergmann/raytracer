@@ -16,7 +16,7 @@ final class GradientPattern extends Pattern
         parent::__construct();
     }
 
-    public function localPatternAt(Shape $object, Tuple $point): Color
+    public function localPatternAt(Shape $object, Point $point): Color
     {
         $distance = $this->b->minus($this->a);
         $fraction = $point->x - floor($point->x);

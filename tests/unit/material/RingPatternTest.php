@@ -19,9 +19,10 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Color::class)]
 #[UsesClass(Material::class)]
 #[UsesClass(Matrix::class)]
+#[UsesClass(Point::class)]
 #[UsesClass(Shape::class)]
 #[UsesClass(Sphere::class)]
-#[UsesClass(Tuple::class)]
+#[UsesClass(Vector::class)]
 #[UseGenerators(RaytracerGenerators::class)]
 #[Group('material')]
 #[Small]
@@ -40,10 +41,10 @@ final class RingPatternTest extends TestCase
     {
         $pattern = Pattern::ring($this->white, $this->black);
 
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0, 0, 0))->equalTo($this->white));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(1, 0, 0))->equalTo($this->black));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0, 0, 1))->equalTo($this->black));
-        $this->assertTrue($pattern->patternAt(Sphere::default(), Tuple::point(0.708, 0, 0.708))->equalTo($this->black));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0, 0, 0))->equalTo($this->white));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(1, 0, 0))->equalTo($this->black));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0, 0, 1))->equalTo($this->black));
+        $this->assertTrue($pattern->patternAt(Sphere::default(), Point::from(0.708, 0, 0.708))->equalTo($this->black));
     }
 
     /**
@@ -65,7 +66,7 @@ final class RingPatternTest extends TestCase
         $shape   = Sphere::default();
         $radius  = $ring + $eighths / 8;
 
-        $at = static fn (float $radius): Tuple => Tuple::point(
+        $at = static fn (float $radius): Point => Point::from(
             $radius * cos(deg2rad($degrees)),
             $y,
             $radius * sin(deg2rad($degrees)),
@@ -74,8 +75,8 @@ final class RingPatternTest extends TestCase
         $color = $pattern->localPatternAt($shape, $at($radius));
 
         $this->assertSame($a, $pattern->localPatternAt($shape, $at($eighths / 8)));
-        $this->assertSame($color, $pattern->localPatternAt($shape, Tuple::point($radius, 0, 0)));
-        $this->assertSame($color, $pattern->localPatternAt($shape, Tuple::point(0, 0, -$radius)));
+        $this->assertSame($color, $pattern->localPatternAt($shape, Point::from($radius, 0, 0)));
+        $this->assertSame($color, $pattern->localPatternAt($shape, Point::from(0, 0, -$radius)));
         $this->assertNotSame($color, $pattern->localPatternAt($shape, $at($radius + 1)));
         $this->assertSame($color, $pattern->localPatternAt($shape, $at($radius + 2)));
     }
@@ -88,7 +89,7 @@ final class RingPatternTest extends TestCase
         $pattern = Pattern::ring($this->white, $this->black);
 
         $this->assertContains(
-            $pattern->localPatternAt(Sphere::default(), Tuple::point($x, $y, $z)),
+            $pattern->localPatternAt(Sphere::default(), Point::from($x, $y, $z)),
             [$this->white, $this->black],
         );
     }

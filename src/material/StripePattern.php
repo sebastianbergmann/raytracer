@@ -17,7 +17,7 @@ final class StripePattern extends Pattern
         parent::__construct();
     }
 
-    public function localPatternAt(Shape $object, Tuple $point): Color
+    public function localPatternAt(Shape $object, Point $point): Color
     {
         if (fmod(floor($point->x), 2.0) === 0.0) {
             return $this->a;
